@@ -75,6 +75,12 @@ jobs:
             sleep 1
           done
           test "$ok" = 1
+          # A new /data serves HTTPS with a self-signed certificate. Pages over
+          # plain HTTP are sent there; the health check keeps using plain HTTP.
+          test "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' http://127.0.0.1:8518/)" = "307 https://127.0.0.1:8518/"
+          docker exec fp wget -q -O /dev/null http://127.0.0.1:8518/api/version
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' \
+            -d '{"User":"admin","Pass":"pw"}' http://127.0.0.1:8518/api/login)" = 426
           # Anonymous callers get the version only once a login is configured;
           # the instance settings (editable, retention) need a session.
           ver=$(curl -fsS http://127.0.0.1:8518/api/version)
@@ -85,21 +91,29 @@ jobs:
           echo "$ver" | grep -F "\"version\":\"${VERSION}\"" >/dev/null || {
             echo "::error::version is not ${VERSION}: ${ver}"; exit 1
           }
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8518/api/targets)" = 401
-          curl -fsS -c /tmp/fp.cookies -H 'Content-Type: application/json' \
-            -X POST http://127.0.0.1:8518/api/login \
+          test "$(curl -s -o /dev/null -w '%{http_code}' -k https://127.0.0.1:8518/api/targets)" = 401
+          curl -fsSk -c /tmp/fp.cookies -H 'Content-Type: application/json' \
+            -X POST https://127.0.0.1:8518/api/login \
             -d '{"User":"admin","Pass":"pw"}' > /dev/null
-          curl -fsS -b /tmp/fp.cookies http://127.0.0.1:8518/api/version | grep -q '"editable":true'
+          curl -fsSk -b /tmp/fp.cookies https://127.0.0.1:8518/api/version | grep -q '"editable":true'
           # The image carries the five probers: the compiled ldap and
           # traceroute load; the script ones are refused as missing their
           # runtime (busybox has no python3, ruby or bash).
-          plugins=$(curl -fsS -b /tmp/fp.cookies http://127.0.0.1:8518/api/plugins)
+          plugins=$(curl -fsSk -b /tmp/fp.cookies https://127.0.0.1:8518/api/plugins)
           echo "$plugins"
           echo "$plugins" | grep -q '"loaded":\["ldap","traceroute"\]'
           echo "$plugins" | grep -q '"runtime":"python3"'
           echo "$plugins" | grep -q '"runtime":"ruby"'
           echo "$plugins" | grep -q '"runtime":"bash"'
           docker logs fp
+          # CURVEPING_HTTP=1 keeps a new container on plain HTTP.
+          docker rm -f fp >/dev/null
+          docker run -d --name fp -p 8518:8518 -e CURVEPING_HTTP=1 curveping:smoke
+          for i in $(seq 1 20); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8518/login)" = 200 ] && break
+            sleep 1
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8518/login)" = 200
 
       - if: env.PUSH == 'true'
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0

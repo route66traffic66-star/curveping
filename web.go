@@ -157,7 +157,7 @@ type webApp struct {
 }
 
 func newMux(cfg *Config, store *Store, run *Runner, users map[string]string) http.Handler {
-	return securityHeaders(apiRules(buildMux(cfg, store, run, users)))
+	return securityHeaders(apiRules(cfg.TLS.gate(buildMux(cfg, store, run, users))))
 }
 
 // buildMux is newMux without the outer wrappers, so tests can ask the router
@@ -182,6 +182,7 @@ func buildMux(cfg *Config, store *Store, run *Runner, users map[string]string) *
 	mux.HandleFunc("GET /api/sites", a.guard(a.handleSites))
 	a.registerCluster(mux)
 	a.registerRegistration(mux)
+	a.registerHTTPS(mux)
 	registerStats(mux, cfg.StatsToken, store, run)
 	return mux
 }
@@ -198,7 +199,7 @@ func (a *webApp) sessionOf(r *http.Request) (sessionEntry, bool) {
 	if !a.authRequired() {
 		return sessionEntry{role: roleAdmin}, true
 	}
-	c, err := r.Cookie("curveping_session")
+	c, err := r.Cookie(sessionCookieName(r))
 	if err != nil {
 		return sessionEntry{}, false
 	}
@@ -341,7 +342,7 @@ func (a *webApp) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.throttle.success(key)
-	http.SetCookie(w, &http.Cookie{Name: "curveping_session", Value: a.sess.issue(body.User, role, source, pwHash),
+	http.SetCookie(w, &http.Cookie{Name: sessionCookieName(r), Value: a.sess.issue(body.User, role, source, pwHash),
 		Path: "/", HttpOnly: true, Secure: viaTLS(r), MaxAge: 7 * 24 * 3600, SameSite: http.SameSiteLaxMode})
 	writeJSON(w, map[string]bool{"ok": true})
 }
@@ -389,10 +390,10 @@ func (a *webApp) loginFailed(w http.ResponseWriter, r *http.Request, key, user s
 }
 
 func (a *webApp) handleLogout(w http.ResponseWriter, r *http.Request) {
-	if c, err := r.Cookie("curveping_session"); err == nil {
+	if c, err := r.Cookie(sessionCookieName(r)); err == nil {
 		a.sess.revoke(c.Value) // otherwise the token stays valid until it expires
 	}
-	http.SetCookie(w, &http.Cookie{Name: "curveping_session", Value: "", Path: "/", MaxAge: -1})
+	http.SetCookie(w, &http.Cookie{Name: sessionCookieName(r), Value: "", Path: "/", Secure: r.TLS != nil, MaxAge: -1})
 	writeJSON(w, map[string]bool{"ok": true})
 }
 
@@ -849,12 +850,12 @@ func viaTLS(r *http.Request) bool {
 	return r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
 }
 
-// surelyTLS is viaTLS for what is not only stricter: the header counts only
-// when a --trusted-proxy sent it. HSTS uses it, so a client cannot make a plain
-// HTTP answer carry HSTS by forging X-Forwarded-Proto.
-func surelyTLS(r *http.Request) bool {
+// proxyTLS reports HTTPS done by a proxy, for what is not only stricter: the
+// header counts only when a --trusted-proxy sent it. HSTS uses it, so a client
+// cannot make a plain HTTP answer carry HSTS by forging X-Forwarded-Proto.
+func proxyTLS(r *http.Request) bool {
 	if r.TLS != nil {
-		return true
+		return false
 	}
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {

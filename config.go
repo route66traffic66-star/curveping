@@ -23,6 +23,7 @@ type Config struct {
 	AllowHosts    []string        // --allow-host: names accepted without a login (web.go hostOK)
 	Cluster       *Cluster        // nil: standalone; otherwise leader or follower (cluster.go)
 	Reg           *Registration   // the installed registration key, if any (license.go)
+	TLS           *webTLS         // HTTPS for the web UI (webtls.go); nil is plain HTTP
 	Users         *UserStore      // local web-managed accounts (<DataDir>/users.json, users.go)
 	Stop          <-chan struct{} // closed at shutdown; ends loops started at run time
 

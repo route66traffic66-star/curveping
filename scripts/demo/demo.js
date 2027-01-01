@@ -292,6 +292,7 @@
       case '/version': return json(200, { version: '', retention_days: RETENTION_DAYS, hot_days: HOT_DAYS, editable: true });
       case '/probe-types': return json(200, PROBE_TYPES);
       case '/plugins': return json(200, PLUGINS);
+      case '/https': return json(200, { mode: 'self', names: [] });
       case '/targets': return json(200, targetList());
       case '/summary': {
         const m = /^(\d+)([mh])$/.exec(q.get('window') || '');

@@ -41,6 +41,10 @@ func main() {
 	leader := flag.Bool("leader", false, "be a cluster leader: followers pull this host's targets")
 	join := flag.String("join", "", "follow the cluster leader at this address (join code in CURVEPING_JOIN_CODE)")
 	nodeName := flag.String("node-name", "", "this follower's name in the cluster (default: the host name)")
+	httpOnly := flag.Bool("http", false, "serve the web UI over plain HTTP only (also CURVEPING_HTTP=1)")
+	useTLS := flag.Bool("tls", false, "serve the web UI over HTTPS with a self-signed certificate; a new installation does so by itself (also CURVEPING_TLS=1)")
+	tlsCert := flag.String("tls-cert", "", "serve the web UI over HTTPS with this PEM certificate (also CURVEPING_TLS_CERT)")
+	tlsKey := flag.String("tls-key", "", "the private key of --tls-cert (also CURVEPING_TLS_KEY)")
 	leave := flag.String("leave", "", "leave the cluster and exit: keep (synced targets become local) or stop")
 	if code, handled := resetPasswordMain(os.Args); handled {
 		os.Exit(code)
@@ -92,7 +96,8 @@ func main() {
 	// --probes with it is refused, the default simply gives way (prepare).
 	probesSaid := flagSaid("probes", "no-probes")
 	st, problems := prepare(startFlags{days: *days, localOnly: *localOnly, zabbix: *zabbix,
-		probe: *probes && !*noProbes, probeDefaulted: !probesSaid, publicOnly: *public},
+		probe: *probes && !*noProbes, probeDefaulted: !probesSaid, publicOnly: *public,
+		tls: tlsFlags{http: *httpOnly, tls: *useTLS, cert: *tlsCert, key: *tlsKey}},
 		append(authArgs, flag.Args()...), os.Getenv)
 	publicOnly.Store(st.publicOnly)
 	tp := *trusted
@@ -113,6 +118,7 @@ func main() {
 	if err != nil {
 		problems = append(problems, err)
 	}
+	st.tls.hosts = allowHosts
 	if *check {
 		os.Exit(runCheck(os.Stdout, st, problems))
 	}
@@ -155,6 +161,10 @@ func main() {
 		log.Print(l)
 	}
 
+	if cfg.TLS, err = openWebTLS(cfg.DataDir, st.tls); err != nil {
+		log.Fatalf("curveping did not start: HTTPS: %v", err)
+	}
+
 	var probesLoaded []string
 	if st.probes {
 		probesLoaded = loadProbes(resolveProbesDir())
@@ -194,7 +204,7 @@ func main() {
 
 	srv := newWebServer(cfg, store, run, users)
 	go func() {
-		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		if err := serveWeb(srv, cfg.TLS); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatalf("web server: %v", err)
 		}
 	}()
@@ -279,7 +289,11 @@ func logStartup(cfg *Config, st setup, run *Runner, users map[string]string, clu
 	for _, l := range securitySummary(st, probesLoaded) {
 		log.Printf("  %s", l)
 	}
-	log.Printf("➜  open http://localhost%s for the smoke graph", portOf(cfg.Listen))
+	log.Printf("➜  open %s://localhost%s for the smoke graph", cfg.TLS.scheme(), portOf(cfg.Listen))
+	if s := cfg.TLS.status(); s.Mode == tlsSelf {
+		log.Printf("   the certificate is self-signed, so the browser warns once: that is expected, continue. Its fingerprint (SHA-256):")
+		log.Printf("   %s", s.Cert.Fingerprint)
+	}
 	printNextSteps(cfg, users, st.localOnly)
 }
 

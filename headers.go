@@ -22,6 +22,9 @@ import (
 
 const frameOnlyCSP = "frame-ancestors 'none'"
 
+// No includeSubDomains: other services on the same domain are not ours to decide for.
+const hstsValue = "max-age=31536000"
+
 func securityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
@@ -30,9 +33,8 @@ func securityHeaders(next http.Handler) http.Handler {
 		h.Set("Referrer-Policy", "same-origin")
 		h.Set("Content-Security-Policy", frameOnlyCSP)
 		h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()")
-		if surelyTLS(r) {
-			// No includeSubDomains: other services on the same domain are not ours to decide for.
-			h.Set("Strict-Transport-Security", "max-age=31536000")
+		if proxyTLS(r) { // built-in HTTPS decides for itself (webTLS.gate)
+			h.Set("Strict-Transport-Security", hstsValue)
 		}
 		if strings.HasPrefix(r.URL.Path, "/api/") {
 			h.Set("Cache-Control", "no-store")

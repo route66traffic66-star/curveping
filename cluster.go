@@ -92,6 +92,9 @@ type clusterFile struct {
 	NodeName string `json:"node_name"`
 	NodeID   int64  `json:"node_id"`
 	Token    string `json:"token"`
+	// LeaderKey recognises a leader with a self-signed certificate; it came
+	// with the join code (webtls.go, keyPin).
+	LeaderKey string `json:"leader_key,omitempty"`
 }
 
 // followerStatus is what GET /api/cluster reports on a follower.
@@ -120,12 +123,14 @@ type syncSkip struct {
 func newLeader() *Cluster { return &Cluster{Role: roleLeader, codes: newJoinCodes()} }
 
 func newFollower(f clusterFile) *Cluster {
+	tr := clusterTransport()
+	tr.TLSClientConfig = leaderTLS(f.Leader, f.LeaderKey)
 	return &Cluster{
 		Role: roleFollower, file: f, syncNow: make(chan struct{}, 1), quit: make(chan struct{}),
 		status: followerStatus{Conflicts: []syncConflict{}, Skipped: []syncSkip{}},
 		client: &http.Client{
 			Timeout:   15 * time.Second,
-			Transport: clusterTransport(),
+			Transport: tr,
 			// A token must only ever go to the leader it was issued by.
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 		},
@@ -202,7 +207,8 @@ func joinCluster(ctx context.Context, dir, rawLeader, nodeName, code string, cli
 		}
 		return f, nil
 	}
-	if strings.TrimSpace(code) == "" {
+	code, pin := splitJoinCode(code)
+	if code == "" {
 		return clusterFile{}, errors.New("--join needs a join code in CURVEPING_JOIN_CODE (create one on the leader)")
 	}
 	name, err := normalizeNodeName(nodeName)
@@ -233,7 +239,7 @@ func joinCluster(ctx context.Context, dir, rawLeader, nodeName, code string, cli
 	if err := json.Unmarshal(raw, &got); err != nil || got.Token == "" {
 		return clusterFile{}, errors.New("the leader's answer to the join was not understood")
 	}
-	f := clusterFile{Leader: leader, NodeName: got.NodeName, NodeID: got.NodeID, Token: got.Token}
+	f := clusterFile{Leader: leader, NodeName: got.NodeName, NodeID: got.NodeID, Token: got.Token, LeaderKey: pin}
 	if err := writeClusterFile(dir, f); err != nil {
 		return f, fmt.Errorf("joined, but could not save %s: %v", clusterFileName, err)
 	}
@@ -483,17 +489,17 @@ func setupCluster(dir string, leader bool, join, nodeName, code string) (*Cluste
 		if err := os.MkdirAll(dir, 0o700); err != nil {
 			return nil, err
 		}
-		c := newFollower(clusterFile{})
+		_, pin := splitJoinCode(code)
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
-		f, err := joinCluster(ctx, dir, join, nodeName, code, c.client)
+		f, err := joinCluster(ctx, dir, join, nodeName, code, newFollower(clusterFile{Leader: join, LeaderKey: pin}).client)
 		if err != nil {
 			return nil, err
 		}
 		if !member {
 			log.Printf("cluster: joined %s as %q", f.Leader, f.NodeName)
 		}
-		c.file = f
+		c := newFollower(f)
 		c.joined = !member
 		return c, nil
 	case member:

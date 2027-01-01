@@ -97,15 +97,15 @@ func (a *webApp) followLeader(w http.ResponseWriter, r *http.Request, _ int64) {
 		jsonErr(w, http.StatusConflict, errNotStandalone.Error())
 		return
 	}
-	c := newFollower(clusterFile{})
+	_, pin := splitJoinCode(body.Code)
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()
-	f, err := joinCluster(ctx, a.cfg.DataDir, body.Leader, body.NodeName, body.Code, c.client)
+	f, err := joinCluster(ctx, a.cfg.DataDir, body.Leader, body.NodeName, body.Code, newFollower(clusterFile{Leader: body.Leader, LeaderKey: pin}).client)
 	if err != nil {
 		jsonErr(w, http.StatusBadRequest, strings.Replace(err.Error(), "--join needs", "the leader field needs", 1))
 		return
 	}
-	c.file = f
+	c := newFollower(f)
 	c.users = a.userStore
 	a.cfg.setCluster(c)
 	log.Printf("cluster: the leader's accounts will replace this host's account table at the first sync")

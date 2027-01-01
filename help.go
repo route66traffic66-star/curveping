@@ -13,7 +13,8 @@ One package: the cping binary, a built-in database and web UI, and the
 five official probe plugins in ./probes (DNS, LDAP, SMTP, SSH, traceroute),
 loaded by default. No config file.
 
-Start it, then open http://<this-server-ip>:8518 in a browser.
+Start it, then open https://<this-server-ip>:8518 in a browser. The
+certificate is self-signed, so the browser warns once: continue anyway.
 Data is kept in ./data under the directory you start it from:
 always start it from the same directory.
 
@@ -23,7 +24,7 @@ EXAMPLES
 
   1. Start it:
        ./cping
-     Open http://<this-server-ip>:8518 in a browser. A demo target
+     Open https://<this-server-ip>:8518 in a browser. A demo target
      (www.google.com) is already there, so the first graph appears within
      a minute. Nothing to log in to yet, and targets cannot be changed.
 
@@ -35,7 +36,7 @@ EXAMPLES
      Create read-only accounts under Settings → Accounts for everyday viewing.
      Those accounts are stored in ./data/users.json (password hashes only).
      With no login configured yet, the first admin account can be created
-     from this machine itself (open http://localhost:8518 there).
+     from this machine itself (open https://localhost:8518 there).
 
   Forgot the password? For a user=/passwd= login, nothing is stored:
   just start again with a new passwd=. Accounts made in the web UI are
@@ -55,8 +56,12 @@ EXAMPLES
     nohup ./cping user=admin passwd=change-me >> curveping.log 2>&1 &
     pkill -x curveping
 
-  Listen on 127.0.0.1 only, when Nginx/Caddy in front of it handles access:
+  Listen on 127.0.0.1 only, when Nginx/Caddy in front of it handles access
+  and HTTPS (plain HTTP on that port, whatever Settings, HTTPS says):
     ./cping --localhost
+
+  Serve HTTPS with your own certificate instead of the self-signed one:
+    ./cping --tls-cert=fullchain.pem --tls-key=key.pem user=admin passwd=change-me
 
   Upgrade: stop it, unpack the new package over this directory (the curveping
   file and ./probes), start it again. ./data is kept.
@@ -83,6 +88,14 @@ FLAGS
                   set a web account's password offline (stop curveping
                   first; run from the install directory)
   --localhost     listen on 127.0.0.1:8518 instead of all interfaces (0.0.0.0:8518)
+  --http          plain HTTP only (also CURVEPING_HTTP=1)
+  --tls           HTTPS with a self-signed certificate, kept in ./data and
+                  renewed by itself (also CURVEPING_TLS=1). A new installation
+                  does this without the flag; one made before HTTPS was built in
+                  stays on http:// until you turn it on, here or under
+                  Settings, HTTPS
+  --tls-cert=F --tls-key=F  HTTPS with your own certificate and key, PEM files
+                  (also CURVEPING_TLS_CERT, CURVEPING_TLS_KEY)
   --days=N        days of history to keep (default 93, max 93)
   --version       print the version and exit
   --probes        load external probers from ./probes (docs/PROBE-PROTOCOL.md);

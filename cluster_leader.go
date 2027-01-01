@@ -107,7 +107,8 @@ func (j *joinCodes) issue(ttl time.Duration, uses int, now time.Time) (string, t
 func (j *joinCodes) use(code string, name string, now time.Time, admit func() (int64, error), reissue func(id int64) (bool, error)) (int64, error) {
 	j.mu.Lock()
 	defer j.mu.Unlock()
-	h := sha256Hex(strings.ToLower(strings.TrimSpace(code)))
+	code, _ = splitJoinCode(code) // a follower older than the pin sends it along
+	h := sha256Hex(code)
 	key := h + "\x00" + name
 	if sp, ok := j.spent[key]; ok && now.Before(sp.expires) {
 		// Lost-reply retry: same code, same name, same node, fresh token.
@@ -495,6 +496,7 @@ func (a *webApp) createJoinCode(w http.ResponseWriter, r *http.Request, _ int64)
 		return
 	}
 	code, exp := c.codes.issue(ttl, uses, time.Now())
+	code += a.cfg.TLS.joinPin()
 	log.Printf("cluster: join code created (%d use(s), expires %s)", uses, exp.Format(time.RFC3339))
 	writeJSON(w, map[string]any{"code": code, "expires_at": exp.Unix(), "uses": uses})
 }
@@ -528,11 +530,15 @@ func (a *webApp) revokeClusterNode(w http.ResponseWriter, r *http.Request, id in
 // decodeJSON reads a small JSON body with the API's rules: JSON content type,
 // a size cap, no unknown fields.
 func decodeJSON(w http.ResponseWriter, r *http.Request, v any) bool {
+	return decodeJSONMax(w, r, v, 16<<10)
+}
+
+func decodeJSONMax(w http.ResponseWriter, r *http.Request, v any, max int64) bool {
 	if mt, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type")); mt != "application/json" {
 		jsonErr(w, http.StatusUnsupportedMediaType, "Content-Type must be application/json")
 		return false
 	}
-	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10))
+	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, max))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(v); err != nil {
 		var tooBig *http.MaxBytesError
