@@ -137,10 +137,6 @@ Todo lo demás está en la **[guía completa](docs/GUIDE.md)**:
 
 ---
 
-Enlace amigo: [SmokePing](https://github.com/oetiker/SmokePing) ·
-Proyecto hermano: [pingping](https://github.com/route66traffic66-star/pingping) (el mismo osciloscopio sin cgo) ·
-[⭐ Star](https://github.com/route66traffic66-star/curveping) ·
-[GitHub Sponsors](https://github.com/sponsors/route66traffic66-star)
 
 Licencia: Apache 2.0
 

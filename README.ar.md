@@ -130,10 +130,6 @@ curveping واحد يقيس من مكان واحد. لمراقبة الخدما�
 
 ---
 
-رابط صديق: [SmokePing](https://github.com/oetiker/SmokePing) ·
-مشروع شقيق: [pingping](https://github.com/route66traffic66-star/pingping) (راسم الاهتزاز نفسه دون cgo) ·
-[⭐ Star](https://github.com/route66traffic66-star/curveping) ·
-[GitHub Sponsors](https://github.com/sponsors/route66traffic66-star)
 
 الترخيص: Apache 2.0
 

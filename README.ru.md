@@ -135,10 +135,6 @@ docker run -d --name curveping --restart unless-stopped -p 8518:8518 -v curvepin
 
 ---
 
-Дружественная ссылка: [SmokePing](https://github.com/oetiker/SmokePing) ·
-Родственный проект: [pingping](https://github.com/route66traffic66-star/pingping) (тот же осциллограф без cgo) ·
-[⭐ Star](https://github.com/route66traffic66-star/curveping) ·
-[GitHub Sponsors](https://github.com/sponsors/route66traffic66-star)
 
 Лицензия: Apache 2.0
 

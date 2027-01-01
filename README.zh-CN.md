@@ -142,10 +142,6 @@ JSON 文件迁移，与 pingping 共享——见[指南](docs/GUIDE.md#export-an
 
 ---
 
-友情链接：[SmokePing](https://github.com/oetiker/SmokePing) ·
-姊妹项目：[pingping](https://github.com/route66traffic66-star/pingping)（同样的示波器，无 cgo） ·
-[⭐ Star](https://github.com/route66traffic66-star/curveping) ·
-[GitHub Sponsors](https://github.com/sponsors/route66traffic66-star)
 
 许可证：Apache 2.0
 
