@@ -127,7 +127,8 @@ password in place of `change-me`):
 | Make a Zabbix token (file mode 600, never printed) | `./cping --gen-token=zabbix.token` |
 | Show all commands | `./cping --help` |
 
-Arguments can come in any order; the port is always 8518. Every start logs a short
+Arguments can come in any order; the default port is 8518 (`--port=N` or
+`--listen=host:port` changes it). Every start logs a short
 security summary (where it listens, login, editing, Zabbix, plugins); anything exposed
 is marked `!`.
 

@@ -58,6 +58,10 @@ EXAMPLES
   Listen on 127.0.0.1 only, when Nginx/Caddy in front of it handles access:
     ./cping --localhost
 
+  Use another port, or listen on one interface only:
+    ./cping --port=9000
+    ./cping --listen=192.168.1.10:9000
+
   Upgrade: stop it, unpack the new package over this directory (the curveping
   file and ./probes), start it again. ./data is kept.
 
@@ -83,6 +87,10 @@ FLAGS
                   set a web account's password offline (stop curveping
                   first; run from the install directory)
   --localhost     listen on 127.0.0.1:8518 instead of all interfaces (0.0.0.0:8518)
+  --listen=ADDR   listen on ADDR: a host, host:port or :port, such as
+                  --listen=192.168.1.10:9000 (default 0.0.0.0:8518). A
+                  loopback address counts as --localhost
+  --port=N        listen on port N instead of 8518
   --days=N        days of history to keep (default 93, max 93)
   --version       print the version and exit
   --probes        load external probers from ./probes (docs/PROBE-PROTOCOL.md);
@@ -116,7 +124,8 @@ FLAGS
   user=  passwd=  turn on the login page (comma-separated lists)
   passwd-file=F   read the passwords from file F instead, one per line
 
-  Flags and user=/passwd= can be given in any order. The port is always 8518.
+  Flags and user=/passwd= can be given in any order. The default port is 8518;
+  --port or --listen changes it.
 
   passwd= on the command line is readable by every account on this machine
   (ps) and stays in shell history. To keep it private, put it in the

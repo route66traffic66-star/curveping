@@ -104,8 +104,8 @@ Tout ce qui suit est une ligne prête à l'emploi — copiez-la telle quelle
 | Créer un jeton Zabbix (mode fichier 600, jamais affiché) | `./cping --gen-token=zabbix.token` |
 | Afficher toutes les commandes | `./cping --help` |
 
-Les arguments peuvent venir dans n'importe quel ordre ; le port est
-toujours 8518. Chaque démarrage journalise un bref résumé de sécurité (où
+Les arguments peuvent venir dans n'importe quel ordre ; le port par
+défaut est 8518 (`--port=N` ou `--listen=host:port` le change). Chaque démarrage journalise un bref résumé de sécurité (où
 il écoute, connexion, modification, Zabbix, extensions) ; tout ce qui est
 exposé est marqué `!`.
 

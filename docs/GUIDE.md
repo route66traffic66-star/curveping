@@ -75,7 +75,7 @@ volume; it replaces the image's, under the same rules.
 - For PING targets: permission to send ICMP (see [below](#allow-icmp-ping-without-root)).
   TCP targets need no special permission.
 - TCP port 8518 reachable from your browser — or `--localhost` plus a reverse proxy.
-  The port is fixed at 8518.
+  8518 is the default; `--port` or `--listen` changes it.
 - Nothing else for the built-in types: no database server, no web server.
   The bundled DNS, SMTP and SSH plugins are scripts and need Python 3.6+ (3.15 recommended), Ruby 2.5+ (4.0 recommended) and Bash 5.0+ (5.3 recommended, with GNU coreutils);
   without them those three types are simply not offered.
@@ -232,6 +232,16 @@ Listen on `127.0.0.1:8518` only, when a reverse proxy in front handles access
 ./cping --localhost --allow-host=curveping.example.com
 ```
 
+Use another port, or listen on one interface only:
+
+```bash
+./cping --port=9000
+./cping --listen=192.168.1.10:9000
+```
+
+`--listen` takes a host, a `host:port` or a bare `:port`; a loopback address
+(`127.0.0.1`, `::1`, `localhost`) counts as `--localhost`.
+
 `--allow-host` names the address the proxy serves; it is needed only without a
 login.
 
@@ -241,7 +251,7 @@ Print the version:
 ./cping --version
 ```
 
-Arguments can come in any order, and the port is always 8518. Quote passwords
+Arguments can come in any order, and the default port is 8518. Quote passwords
 that contain shell characters: `passwd='p@ss;word'`.
 
 Anything on the command line — including the password — is visible to other

@@ -103,7 +103,7 @@ impresa (con tu propia contraseña en lugar de `change-me`):
 | Crear un token de Zabbix (archivo con modo 600, nunca se imprime) | `./cping --gen-token=zabbix.token` |
 | Mostrar todos los comandos | `./cping --help` |
 
-Los argumentos pueden ir en cualquier orden; el puerto es siempre 8518.
+Los argumentos pueden ir en cualquier orden; el puerto predeterminado es 8518 (`--port=N` o `--listen=host:port` lo cambia).
 Cada arranque registra un breve resumen de seguridad (dónde escucha,
 inicio de sesión, edición, Zabbix, plugins); todo lo expuesto se marca
 con `!`.

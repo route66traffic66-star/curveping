@@ -28,6 +28,8 @@ func main() {
 		return
 	}
 	localOnly := flag.Bool("localhost", false, "bind 127.0.0.1 only; put Caddy/Nginx in front for auth/TLS")
+	listen := flag.String("listen", "", "address to listen on: host, host:port or :port (default 0.0.0.0:8518)")
+	port := flag.Int("port", 8518, "port to listen on (default 8518)")
 	days := flag.Int("days", defaultDays, fmt.Sprintf("days of history to keep (max %d); UI hides windows beyond this", maxDays))
 	showVer := flag.Bool("version", false, "print version")
 	zabbix := flag.Bool("zabbix", false, "serve a read-only GET /api/stats for the Zabbix template (needs CURVEPING_ZABBIX_TOKEN)")
@@ -91,7 +93,8 @@ func main() {
 	// off. Whether the user said so matters for --public-only: an explicit
 	// --probes with it is refused, the default simply gives way (prepare).
 	probesSaid := flagSaid("probes", "no-probes")
-	st, problems := prepare(startFlags{days: *days, localOnly: *localOnly, zabbix: *zabbix,
+	st, problems := prepare(startFlags{days: *days, localOnly: *localOnly, listen: *listen,
+		port: *port, portSaid: flagSaid("port"), zabbix: *zabbix,
 		probe: *probes && !*noProbes, probeDefaulted: !probesSaid, publicOnly: *public},
 		append(authArgs, flag.Args()...), os.Getenv)
 	publicOnly.Store(st.publicOnly)

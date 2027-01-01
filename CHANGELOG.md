@@ -4,6 +4,8 @@ All notable changes to curveping are documented here.
 
 ## 1.0.1 - 2027-01-02
 
+- `--listen` and `--port`: listen on a chosen interface or port
+  instead of always `0.0.0.0:8518` (the default is unchanged).
 - Documentation and wording cleanup.
 - linux/arm64 release package, built natively on an ARM runner
   (Raspberry Pi and ARM cloud hosts no longer need Docker or a
