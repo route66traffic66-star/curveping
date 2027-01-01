@@ -2,7 +2,7 @@
 
 🌐 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [العربية](README.ar.md) · **Français** · [Русский](README.ru.md)
 
-> ### Un outil de latence réseau dans l'esprit de SmokePing.
+> ### Un outil de latence réseau .
 > **Un seul paquet, SQLite intégré, interface Web — téléchargez, décompressez et lancez.**
 >
 > *🚫 Pas de Perl. Pas de RRDtool. Pas de serveur Web. Pas de fichiers de configuration.*
@@ -14,7 +14,7 @@
 <br>
 
 
-<a href="https://route66traffic66-star.github.io/curveping/"><img alt="curveping — a SmokePing-like network latency tool. One binary, embedded SQLite, Web UI." src="docs/images/curveping-dashboard.png" width="1376"></a>
+<a href="https://route66traffic66-star.github.io/curveping/"><img alt="curveping — a network latency tool. One binary, embedded SQLite, Web UI." src="docs/images/curveping-dashboard.png" width="1376"></a>
 
 
 
@@ -23,7 +23,7 @@
 **Étape 1 — téléchargez et lancez-le** (Linux x86-64, une seule commande) :
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.0/curveping-v1.0.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
 **Étape 2 — ouvrez-le.** Allez sur <http://localhost:8518>. Une cible de
@@ -113,7 +113,7 @@ médiane en pointillés.
 
 **Exporter / importer des cibles :** ✎ targets → ⇩ export / ⇧ import…
 déplace une liste de cibles sous forme de fichier JSON, partagé avec
-pingping — voir [le guide](docs/GUIDE.md#export-and-import) et la
+voir [le guide](docs/GUIDE.md#export-and-import) et la
 [spécification du format](docs/targets-format.md).
 
 > **PING affiche 100 % de perte ?** Autorisez l'ICMP sans privilèges une

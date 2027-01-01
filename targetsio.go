@@ -2,8 +2,7 @@ package main
 
 // Target lists as files: the "netping-targets" format, version 1.
 //
-// pingping and curveping carry this file byte for byte, so a list exported from one
-// imports into the other. The format is specified in docs/targets-format.md and
+// The format is specified in docs/targets-format.md and
 // docs/targets.schema.json; keep all three in step.
 //
 // Import is add-only. It never edits or removes an existing target, and every row

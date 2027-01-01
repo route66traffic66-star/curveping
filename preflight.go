@@ -417,7 +417,7 @@ func genToken(w io.Writer, path string) error {
 	return nil
 }
 
-// minPasswordLen is the shortest password not flagged as weak: pingping's rule.
+// minPasswordLen is the shortest password not flagged as weak: the minimum length.
 const minPasswordLen = 8
 
 // weakPasswords counts the passwords shorter than minPasswordLen. A short one is

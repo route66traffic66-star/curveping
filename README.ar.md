@@ -4,7 +4,7 @@
 
 <div dir="rtl">
 
-> ### أداة لقياس زمن استجابة الشبكة على غرار SmokePing.
+> ### أداة لقياس زمن استجابة الشبكة .
 > **حزمة واحدة، SQLite مدمج، واجهة ويب — نزّلها وفكّها وشغّلها.**
 >
 > *🚫 لا Perl. لا RRDtool. لا خادم ويب. لا ملفات إعدادات.*
@@ -15,14 +15,14 @@
 
 <br>
 
-<a href="https://route66traffic66-star.github.io/curveping/"><img alt="curveping — a SmokePing-like network latency tool. One binary, embedded SQLite, Web UI." src="docs/images/curveping-dashboard.png" width="1376"></a>
+<a href="https://route66traffic66-star.github.io/curveping/"><img alt="curveping — a network latency tool. One binary, embedded SQLite, Web UI." src="docs/images/curveping-dashboard.png" width="1376"></a>
 
 ## البدء السريع
 
 **الخطوة 1 — نزّله وشغّله** (Linux x86-64، بأمر واحد):
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.0/curveping-v1.0.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
 **الخطوة 2 — افتحه.** اذهب إلى <http://localhost:8518>. يوجد هدف تجريبي
@@ -102,7 +102,7 @@ curveping واحد يقيس من مكان واحد. لمراقبة الخدما�
 السابقة أو أمس أو الأسبوع الماضي كخط وسيط متقطع.
 
 **تصدير / استيراد الأهداف:** ✎ targets ← ⇩ export / ⇧ import… ينقل
-قائمة أهداف كملف JSON، مشترك مع pingping — انظر
+قائمة أهداف كملف JSON — انظر
 [الدليل](docs/GUIDE.md#export-and-import) و
 [مواصفة الصيغة](docs/targets-format.md).
 

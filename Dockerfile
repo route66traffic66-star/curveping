@@ -77,7 +77,7 @@ RUN mkdir -p /out/data/data
 FROM busybox:1.38-musl
 
 LABEL org.opencontainers.image.title="curveping" \
-      org.opencontainers.image.description="SmokePing-like latency monitor: one package, embedded SQLite, probe plugins in probes/, targets edited in the web UI" \
+      org.opencontainers.image.description="latency monitor: one package, embedded SQLite, probe plugins in probes/, targets edited in the web UI" \
       org.opencontainers.image.source="https://github.com/route66traffic66-star/curveping" \
       org.opencontainers.image.licenses="Apache-2.0"
 

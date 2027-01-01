@@ -2,7 +2,7 @@
 
 <p align="center">🌐 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · **Русский**</p>
 
-> ### Инструмент измерения сетевой задержки, похожий на SmokePing.
+> ### Инструмент измерения сетевой задержки, .
 > **Один пакет, встроенный SQLite, веб-интерфейс — скачайте, распакуйте и запустите.**
 >
 > *🚫 Без Perl. Без RRDtool. Без веб-сервера. Без файлов конфигурации.*
@@ -14,7 +14,7 @@
 <br>
 
 
-<a href="https://route66traffic66-star.github.io/curveping/"><img alt="curveping — a SmokePing-like network latency tool. One binary, embedded SQLite, Web UI." src="docs/images/curveping-dashboard.png" width="1376"></a>
+<a href="https://route66traffic66-star.github.io/curveping/"><img alt="curveping — a network latency tool. One binary, embedded SQLite, Web UI." src="docs/images/curveping-dashboard.png" width="1376"></a>
 
 
 
@@ -23,7 +23,7 @@
 **Шаг 1 — скачайте и запустите** (Linux x86-64, одна команда):
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.0/curveping-v1.0.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
 **Шаг 2 — откройте.** Перейдите на <http://localhost:8518>. Демо-цель
@@ -108,7 +108,7 @@ docker run -d --name curveping --restart unless-stopped -p 8518:8518 -v curvepin
 период, вчера или прошлую неделю пунктирной линией медианы.
 
 **Экспорт / импорт целей:** ✎ targets → ⇩ export / ⇧ import… переносит
-список целей в виде файла JSON, общего с pingping, — см.
+список целей в виде файла JSON, — см.
 [руководство](docs/GUIDE.md#export-and-import) и
 [спецификацию формата](docs/targets-format.md).
 

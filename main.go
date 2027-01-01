@@ -287,9 +287,8 @@ func logStartup(cfg *Config, st setup, run *Runner, users map[string]string, clu
 // stops at the first non-flag argument, so `curveping user=a passwd=b --localhost`
 // would otherwise treat --localhost as a stray positional. key=value words go to auth; flags
 // and bare values (`--days 300`) stay with the flags.
-// aliasArgs accepts the subcommand spellings pingping uses for the same two
-// operations — `check` and `gen-token FILE` — so the family's commands read
-// the same whichever binary is in front of you. Only the first argument is
+// aliasArgs accepts the short subcommand spellings for the same two
+// operations — `check` and `gen-token FILE`. Only the first argument is
 // translated; everything after it is untouched.
 func aliasArgs(args []string) []string {
 	if len(args) == 0 {

@@ -8,7 +8,7 @@ import (
 
 // helpText is written so that someone who never opens the README can copy a line
 // and have curveping running correctly. Keep every command runnable as printed.
-const helpText = `curveping {{VERSION}} — SmokePing-style latency and packet-loss graphs.
+const helpText = `curveping {{VERSION}} — latency and packet-loss graphs.
 One package: the cping binary, a built-in database and web UI, and the
 five official probe plugins in ./probes (DNS, LDAP, SMTP, SSH, traceroute),
 loaded by default. No config file.
@@ -112,7 +112,7 @@ FLAGS
   --check         check flags, login, tokens, data directory, database, port and
                   plugins; print a report and exit without starting anything
   --gen-token=F   write a new random token to file F (owner-only, never printed)
-  check / gen-token F   the pingping spellings of --check / --gen-token=F; both work
+  check / gen-token F   the short spellings of --check / --gen-token=F; both work
   user=  passwd=  turn on the login page (comma-separated lists)
   passwd-file=F   read the passwords from file F instead, one per line
 

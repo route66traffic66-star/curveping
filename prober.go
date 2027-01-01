@@ -32,7 +32,7 @@ type prober struct {
 	// defaultPort fills a target's port when it is left 0 (usesPort only).
 	defaultPort int
 	// fileName is the type in a netping-targets file ("ping" for icmp), so files
-	// stay readable by pingping. Defaults to name.
+	// stay readable in files. Defaults to name.
 	fileName string
 	// usesPort says the target has a meaningful port field.
 	usesPort bool
