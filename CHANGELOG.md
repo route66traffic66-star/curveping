@@ -5,6 +5,9 @@ All notable changes to curveping are documented here.
 ## 1.0.1 - 2027-01-02
 
 - Documentation and wording cleanup.
+- linux/arm64 release package, built natively on an ARM runner
+  (Raspberry Pi and ARM cloud hosts no longer need Docker or a
+  local build).
 
 ## 1.0.0 - 2027-01-01
 

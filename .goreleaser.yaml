@@ -1,5 +1,6 @@
-# GoReleaser — linux/amd64 only. SQLite (mattn/go-sqlite3) needs CGO, which rules out
-# cross-compiling to darwin and arm64 from the release runner. scp-and-run stays the
+# GoReleaser — linux/amd64 here; linux/arm64 is built natively on an arm64
+# runner by the release workflow (SQLite needs CGO, so no cross-compiling).
+# scp-and-run stays the
 # primary path; the Homebrew tap is gone with the macOS builds.
 version: 2
 
@@ -111,5 +112,6 @@ release:
     and SSH plugins are scripts and need python3, ruby and bash on the machine;
     Settings -> Plugins says so when one is missing.
     Storage is SQLite; history is kept for 93 days by default (`--days=N` for less; 93 is the max).
-    linux/amd64 only in this release — SQLite needs CGO, so the other platforms are
-    not cross-compiled here.
+    linux/amd64 and linux/arm64 packages are in this release (pick
+    `curveping-*-linux-arm64.tar.gz` on ARM); both are built natively
+    because SQLite needs CGO.

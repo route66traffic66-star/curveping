@@ -38,6 +38,8 @@ curveping 回答的是"这条链路质量怎么样、从什么时候开始变差
 mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
+ARM 机器把文件名换成 `curveping-v1.0.1-linux-arm64.tar.gz`。
+
 **第 2 步 — 打开它。** 访问 <http://localhost:8518>。里面已经有一个演示目标
 （`www.google.com`），所以一分钟内就会出现你的第一张图表。目前还没有登录——
 任何能访问该端口的人都能查看，初次试用这样没问题。终端也会打印接下来两步

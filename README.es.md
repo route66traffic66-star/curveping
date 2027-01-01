@@ -26,6 +26,8 @@
 mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
+On ARM, use `curveping-v1.0.1-linux-arm64.tar.gz` in place of the amd64 file.
+
 **Paso 2 — ábrela.** Ve a <http://localhost:8518>. Ya hay un objetivo de
 demostración (`www.google.com`), así que tu primer gráfico aparecerá en
 menos de un minuto. Todavía no hay inicio de sesión: cualquiera que pueda

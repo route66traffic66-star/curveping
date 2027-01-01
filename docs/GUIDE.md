@@ -85,7 +85,8 @@ volume; it replaces the image's, under the same rules.
 ```bash
 sudo mkdir -p /opt/curveping && sudo chown "$USER": /opt/curveping && cd /opt/curveping
 wget https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz
-wget https://github.com/route66traffic66-star/curveping/releases/download/v1.0.0/SHA256SUMS
+# On ARM (Raspberry Pi, ARM cloud hosts) use curveping-v1.0.1-linux-arm64.tar.gz instead.
+wget https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/SHA256SUMS
 sha256sum --ignore-missing -c SHA256SUMS     # expect: curveping-v1.0.1-linux-amd64.tar.gz: OK
 tar --no-same-owner -xzf curveping-v1.0.1-linux-amd64.tar.gz
 ./cping --version
@@ -617,9 +618,9 @@ git clone https://github.com/route66traffic66-star/curveping.git && cd curveping
 CGO_ENABLED=1 go build -trimpath -ldflags "-s -w" -o curveping .
 ```
 
-Only linux/amd64 is released: cgo rules out cross-compiling the other platforms
-from the release runner. A local build links glibc dynamically; the release
-tarball is linked statically.
+linux/amd64 and linux/arm64 tarballs are released, each built natively on
+its own runner because cgo rules out cross-compiling. A local build links
+glibc dynamically; the release tarballs are linked statically.
 
 ## Design notes
 

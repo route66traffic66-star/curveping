@@ -40,6 +40,8 @@ curveping answers "how good is this link, and since when", not "is it up". If yo
 mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
+On ARM, use `curveping-v1.0.1-linux-arm64.tar.gz` in place of the amd64 file.
+
 **Step 2 — open it.** Go to <http://localhost:8518>. A demo target
 (`www.google.com`) is already there, so your first graph appears within a
 minute. There is no login yet — anyone who can reach the port can look,

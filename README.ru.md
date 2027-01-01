@@ -26,6 +26,8 @@
 mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
+On ARM, use `curveping-v1.0.1-linux-arm64.tar.gz` in place of the amd64 file.
+
 **Шаг 2 — откройте.** Перейдите на <http://localhost:8518>. Демо-цель
 (`www.google.com`) уже есть, поэтому первый график появится в течение
 минуты. Входа пока нет — смотреть может любой, кто может достучаться до
