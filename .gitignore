@@ -1,0 +1,10 @@
+/cping
+/cping.exe
+/data/
+*.db
+*.db-wal
+*.db-shm
+dist-demo/
+coverage.out
+/dist/
+/dist-probes/

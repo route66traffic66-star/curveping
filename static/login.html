@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>Sign in — curveping</title>
+<script>
+  // Theme before first paint, from the same setting the console writes (fp_theme).
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('fp_theme'); } catch (e) {}
+    document.documentElement.dataset.theme = t === 'dark' || t === 'dusk' ? t : 'light';
+  })();
+</script>
+<style>
+  :root, [data-theme="light"] {
+    --bg:#f5f6f7; --panel:#ffffff; --line:#dde1e5; --ctl:#848d96;
+    --ink:#1b1f23; --dim:#5a636c; --signal:#0b6e75; --on-signal:#ffffff;
+    --warn:#8a5300; --alert:#b3261e;
+  }
+  [data-theme="dark"] {
+    --bg:#0d1113; --panel:#151a1d; --line:#2a3338; --ctl:#66727a;
+    --ink:#e5eaed; --dim:#97a3ab; --signal:#5fd3cf; --on-signal:#0d1113;
+    --warn:#f0b44c; --alert:#ff8a7a;
+  }
+  [data-theme="dusk"] {
+    --bg:#1b1f2a; --panel:#232836; --line:#363d4f; --ctl:#7a8296;
+    --ink:#ece8df; --dim:#aaa79f; --signal:#e8b27c; --on-signal:#1b1f2a;
+    --warn:#e6d36a; --alert:#ff8f86;
+  }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--ink);
+         font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+         min-height:100vh; display:flex; align-items:center; justify-content:center; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px;
+          padding:34px 38px; width:min(360px, 92vw); }
+  .mark { color:var(--signal); font-weight:700; font-size:20px; letter-spacing:.05em; }
+  :focus-visible { outline:2px solid var(--signal); outline-offset:2px; }
+  .sub { color:var(--dim); font-size:13px; margin:6px 0 22px; }
+  label { display:block; color:var(--dim); font-size:11px; letter-spacing:.08em; margin:14px 0 6px; }
+  input { width:100%; font:inherit; font-size:14px; color:var(--ink);
+          background:var(--bg); border:1px solid var(--ctl); border-radius:4px; padding:10px 12px; }
+  input:focus { outline:none; border-color:var(--signal); }
+  [dir="rtl"] input { text-align:right; }
+  [dir="rtl"] input[type="password"], [dir="rtl"] #user { direction:ltr; text-align:right; }
+  button { width:100%; margin-top:22px; font:inherit; font-size:14px; font-weight:600;
+           background:var(--signal); color:var(--on-signal); border:1px solid var(--signal);
+           border-radius:4px; padding:11px; cursor:pointer; }
+  button:hover { filter:brightness(1.08); }
+  button:disabled { opacity:.6; cursor:default; }
+  .err { color:var(--alert); font-size:13px; margin-top:12px; min-height:18px; }
+  .caps { color:var(--warn); font-size:13px; margin-top:6px; }
+</style>
+</head>
+<body>
+<main class="card">
+  <h1 class="mark">curveping <span aria-hidden="true">●</span></h1>
+  <p class="sub" id="sub">Sign in to curveping</p>
+  <form id="form">
+    <label for="user" id="lUser">USERNAME</label><input id="user" autocomplete="username" autofocus>
+    <label for="pass" id="lPass">PASSWORD</label><input id="pass" type="password" autocomplete="current-password" aria-describedby="caps">
+    <p class="caps" id="caps" aria-live="polite"></p>
+    <button id="go" type="submit">Sign in</button>
+  </form>
+  <div class="err" id="err" role="alert"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+// The same languages as the console; the console's choice (fp_lang) wins,
+// then the browser's.
+const DICT = {
+  en: { sub:'Sign in to curveping', user:'USERNAME', pass:'PASSWORD', go:'Sign in', wrong:'Wrong username or password',
+        wait:'Too many failed attempts — try again in {0}', s:'{0} s', m:'{0} min', caps:'Caps Lock is on', net:'Cannot reach the server' },
+  zh: { sub:'登录 curveping', user:'用户名', pass:'密码', go:'登录', wrong:'用户名或密码错误',
+        wait:'失败次数过多，请在 {0} 后重试', s:'{0} 秒', m:'{0} 分钟', caps:'大写锁定已开启', net:'无法连接服务器' },
+  es: { sub:'Inicia sesión en curveping', user:'USUARIO', pass:'CONTRASEÑA', go:'Iniciar sesión', wrong:'Usuario o contraseña incorrectos',
+        wait:'Demasiados intentos fallidos: inténtalo de nuevo en {0}', s:'{0} s', m:'{0} min', caps:'Bloq Mayús está activado', net:'No se puede contactar con el servidor' },
+  ar: { sub:'تسجيل الدخول إلى curveping', user:'اسم المستخدم', pass:'كلمة المرور', go:'تسجيل الدخول', wrong:'اسم المستخدم أو كلمة المرور غير صحيحة',
+        wait:'محاولات فاشلة كثيرة، حاول مجددًا بعد {0}', s:'{0} ث', m:'{0} د', caps:'مفتاح Caps Lock مفعّل', net:'تعذّر الاتصال بالخادم' },
+  fr: { sub:'Connexion à curveping', user:'NOM D’UTILISATEUR', pass:'MOT DE PASSE', go:'Se connecter', wrong:'Nom d’utilisateur ou mot de passe incorrect',
+        wait:'Trop d’échecs : réessayez dans {0}', s:'{0} s', m:'{0} min', caps:'Verr. Maj. est activé', net:'Impossible de joindre le serveur' },
+  ru: { sub:'Вход в curveping', user:'ИМЯ ПОЛЬЗОВАТЕЛЯ', pass:'ПАРОЛЬ', go:'Войти', wrong:'Неверное имя пользователя или пароль',
+        wait:'Слишком много неудачных попыток, повторите через {0}', s:'{0} с', m:'{0} мин', caps:'Включён Caps Lock', net:'Не удаётся связаться с сервером' },
+  ja: { sub:'curveping にサインイン', user:'ユーザー名', pass:'パスワード', go:'サインイン', wrong:'ユーザー名またはパスワードが違います',
+        wait:'失敗が続いたため、{0}後にもう一度お試しください', s:'{0} 秒', m:'{0} 分', caps:'Caps Lock がオンです', net:'サーバーに接続できません' },
+  pt: { sub:'Entrar no curveping', user:'USUÁRIO', pass:'SENHA', go:'Entrar', wrong:'Usuário ou senha incorretos', wait:'Muitas tentativas falhas — tente novamente em {0}', s:'{0} s', m:'{0} min', caps:'Caps Lock está ativado', net:'Não é possível conectar ao servidor' },
+  de: { sub:'Bei curveping anmelden', user:'BENUTZERNAME', pass:'PASSWORT', go:'Anmelden', wrong:'Falscher Benutzername oder falsches Passwort', wait:'Zu viele fehlgeschlagene Versuche — erneut versuchen in {0}', s:'{0} s', m:'{0} Min.', caps:'Feststelltaste ist aktiv', net:'Server nicht erreichbar' },
+  ko: { sub:'curveping 로그인', user:'사용자 이름', pass:'비밀번호', go:'로그인', wrong:'사용자 이름 또는 비밀번호가 올바르지 않습니다', wait:'실패가 너무 많습니다 — {0} 후에 다시 시도하십시오', s:'{0}초', m:'{0}분', caps:'Caps Lock이 켜져 있습니다', net:'서버에 연결할 수 없습니다' },
+  id: { sub:'Masuk ke curveping', user:'NAMA PENGGUNA', pass:'KATA SANDI', go:'Masuk', wrong:'Nama pengguna atau kata sandi salah', wait:'Terlalu banyak percobaan gagal — coba lagi dalam {0}', s:'{0} dtk', m:'{0} mnt', caps:'Caps Lock aktif', net:'Tidak dapat terhubung ke server' },
+  vi: { sub:'Đăng nhập curveping', user:'TÊN NGƯỜI DÙNG', pass:'MẬT KHẨU', go:'Đăng nhập', wrong:'Tên người dùng hoặc mật khẩu không đúng', wait:'Quá nhiều lần thử thất bại — thử lại sau {0}', s:'{0} giây', m:'{0} phút', caps:'Caps Lock đang bật', net:'Không thể kết nối tới máy chủ' },
+  hi: { sub:'curveping में साइन इन करें', user:'उपयोगकर्ता नाम', pass:'पासवर्ड', go:'साइन इन', wrong:'उपयोगकर्ता नाम या पासवर्ड गलत है', wait:'बहुत अधिक विफल प्रयास — {0} बाद फिर से कोशिश करें', s:'{0} सेकंड', m:'{0} मिनट', caps:'Caps Lock चालू है', net:'सर्वर तक पहुँच नहीं हो पा रही' },
+  bn: { sub:'curveping-এ সাইন ইন করুন', user:'ব্যবহারকারীর নাম', pass:'পাসওয়ার্ড', go:'সাইন ইন', wrong:'ব্যবহারকারীর নাম বা পাসওয়ার্ড ভুল', wait:'অতিরিক্ত ব্যর্থ চেষ্টা — {0} পর আবার চেষ্টা করুন', s:'{0} সেকেন্ড', m:'{0} মিনিট', caps:'Caps Lock চালু আছে', net:'সার্ভারের সাথে সংযোগ করা যাচ্ছে না' },
+  ur: { sub:'curveping میں سائن ان کریں', user:'صارف نام', pass:'پاس ورڈ', go:'سائن ان کریں', wrong:'صارف نام یا پاس ورڈ غلط ہے', wait:'بہت زیادہ ناکام کوششیں — {0} بعد دوبارہ کوشش کریں', s:'{0} سیکنڈ', m:'{0} منٹ', caps:'Caps Lock آن ہے', net:'سرور سے رابطہ قائم نہیں ہو سکا' },
+  tr: { sub:'curveping oturumu aç', user:'KULLANICI ADI', pass:'PAROLA', go:'Oturum aç', wrong:'Kullanıcı adı veya parola yanlış', wait:'Çok fazla başarısız deneme — {0} sonra tekrar deneyin', s:'{0} sn', m:'{0} dk', caps:'Caps Lock açık', net:'Sunucuya ulaşılamıyor' },
+  th: { sub:'เข้าสู่ระบบ curveping', user:'ชื่อผู้ใช้', pass:'รหัสผ่าน', go:'เข้าสู่ระบบ', wrong:'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', wait:'พยายามเข้าสู่ระบบไม่สำเร็จหลายครั้งเกินไป — ลองอีกครั้งหลังผ่านไป {0}', s:'{0} วินาที', m:'{0} นาที', caps:'Caps Lock เปิดอยู่', net:'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้' },
+};
+let lang = null;
+try { lang = localStorage.getItem('fp_lang'); } catch (e) {}
+if (!DICT[lang]) {
+  const n = (navigator.language || 'en').toLowerCase();
+  lang = Object.keys(DICT).find(l => n.startsWith(l)) || 'en';
+}
+const T = (k, ...a) => (DICT[lang][k] ?? DICT.en[k]).replace(/\{(\d)\}/g, (_, i) => a[+i] ?? '');
+document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
+$('sub').textContent = T('sub'); $('lUser').textContent = T('user'); $('lPass').textContent = T('pass');
+$('go').textContent = T('go');
+document.title = T('go') + ' — curveping';
+
+async function login() {
+  $('err').textContent = '';
+  $('go').disabled = true;
+  try {
+    const res = await fetch('/api/login', { method:'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user: $('user').value, pass: $('pass').value }) });
+    if (res.ok) { location.href = '/'; return; }
+    if (res.status === 429) {
+      const s = +res.headers.get('Retry-After') || 0;
+      $('err').textContent = T('wait', s >= 120 ? T('m', Math.ceil(s / 60)) : T('s', s));
+    } else $('err').textContent = T('wrong');
+  } catch (e) {
+    $('err').textContent = T('net');
+  }
+  $('go').disabled = false;
+}
+$('form').addEventListener('submit', e => { e.preventDefault(); login(); });
+// Caps Lock hint: the state is read from any key or mouse event (a focus event
+// does not carry it) and shown only while the password field has focus.
+let capsOn = false;
+const showCaps = () => {
+  $('caps').textContent = capsOn && document.activeElement === $('pass') ? T('caps') : '';
+};
+const readCaps = e => {
+  if (typeof e.getModifierState === 'function') { capsOn = e.getModifierState('CapsLock'); showCaps(); }
+};
+for (const type of ['keydown', 'keyup', 'mousedown']) document.addEventListener(type, readCaps);
+$('pass').addEventListener('focus', showCaps);
+$('pass').addEventListener('blur', showCaps);
+</script>
+</body>
+</html>
