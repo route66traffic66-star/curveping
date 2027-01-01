@@ -26,8 +26,9 @@
 mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.0/curveping-v1.0.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
-**Paso 2 — ábrela.** Ve a <http://localhost:8518>. Ya hay un objetivo de
-demostración (`www.google.com`), así que tu primer gráfico aparecerá en
+**Paso 2 — ábrela.** Ve a <https://localhost:8518>. El certificado es
+autofirmado, así que el navegador avisa una vez: continúa de todos modos.
+Ya hay un objetivo de demostración (`www.google.com`), así que tu primer gráfico aparecerá en
 menos de un minuto. Todavía no hay inicio de sesión: cualquiera que pueda
 llegar al puerto puede mirar, lo cual está bien para una primera prueba.
 La terminal también imprime las líneas exactas para los dos pasos
@@ -50,7 +51,7 @@ página de solo lectura. En su lugar, en **Ajustes → Cuentas**, crea
 administrador para quienes cambian cosas. Esas cuentas se guardan en
 `data/users.json` (solo hashes de contraseña). Si aún no hay ningún
 inicio de sesión, la primera cuenta de administrador se puede crear desde
-la propia máquina donde corre curveping (`http://localhost:8518`,
+la propia máquina donde corre curveping (`https://localhost:8518`,
 **Ajustes → Cuentas**), nunca desde la red. ¿Olvidaste una contraseña de
 `passwd=`? No se guarda: arráncala de nuevo con una nueva. La contraseña
 de una cuenta web la restablece otro administrador en **Ajustes →
@@ -95,7 +96,9 @@ impresa (con tu propia contraseña en lugar de `change-me`):
 | Varios usuarios | `./cping user=alice,bob passwd=alice-pw,bob-pw` |
 | Editar objetivos y cuentas | inicia sesión como administrador en la interfaz web |
 | Conservar 30 días de historial (por defecto y máximo 93) | `./cping --days=30 user=admin passwd=change-me` |
-| Escuchar solo en 127.0.0.1 (tras un proxy) | `./cping --localhost` |
+| Usar mi propio certificado HTTPS | `./cping --tls-cert=fullchain.pem --tls-key=key.pem user=admin passwd=change-me`, o **Ajustes → HTTPS** |
+| HTTP en lugar de HTTPS | `./cping --http` |
+| Escuchar solo en 127.0.0.1, por HTTP (tras un proxy) | `./cping --localhost` |
 | Ejecutarla en segundo plano | `nohup ./cping user=admin passwd=change-me >> curveping.log 2>&1 &` |
 | Comprobar una configuración antes de (re)arrancar: opciones, inicio de sesión, datos, puerto, plugins | `./cping --check user=admin passwd=change-me` |
 | Crear un token de Zabbix (archivo con modo 600, nunca se imprime) | `./cping --gen-token=zabbix.token` |
@@ -105,6 +108,11 @@ Los argumentos pueden ir en cualquier orden; el puerto es siempre 8518.
 Cada arranque registra un breve resumen de seguridad (dónde escucha,
 inicio de sesión, edición, Zabbix, plugins); todo lo expuesto se marca
 con `!`.
+
+**HTTPS:** una instalación nueva sirve HTTPS con un certificado autofirmado
+que se renueva solo. Una actualizada desde 1.0.0 sigue en `http://` hasta
+que actives HTTPS en **Ajustes → HTTPS**; consulta
+[la guía](docs/GUIDE.md#https).
 
 **Comparar:** el menú **COMPARE** bajo el gráfico superpone el periodo
 anterior, ayer o la semana pasada como una línea de mediana discontinua.

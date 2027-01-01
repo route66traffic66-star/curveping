@@ -9,7 +9,12 @@ info:
     `{"error", "code"}` (schema `Error`). A wrong method on a known path is
     `405` with an `Allow` header; an unknown path under `/api/` is `404`.
 
-    "session" below means the `curveping_session` cookie from `POST /api/login`
+    With HTTPS on, a call over plain HTTP is a `426` (`https_required`, the
+    address to use in `Location`), except `/api/version`, `/api/stats`,
+    `/api/cluster/join`, `/api/cluster/config` and `/api/cluster/report`.
+
+    "session" below means the `curveping_session` cookie
+    (`__Host-curveping_session` when curveping serves HTTPS itself) from `POST /api/login`
     when curveping was started with a login; without a login, anyone may call
     those endpoints. `GET /api/stats` takes the read-only Zabbix token as a
     bearer token, and `GET /api/cluster/config` a cluster node's token.
@@ -88,7 +93,7 @@ paths:
           description: Signed in.
           headers:
             Set-Cookie:
-              description: "`curveping_session`; HttpOnly, SameSite=Lax, 7 days."
+              description: "`curveping_session`; HttpOnly, SameSite=Lax, 7 days. `__Host-curveping_session`, also Secure, when curveping serves HTTPS itself."
               schema: { type: string }
           content:
             application/json:
@@ -1012,12 +1017,78 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "405": { $ref: "#/components/responses/MethodNotAllowed" }
+  /api/https:
+    get:
+      tags: [info]
+      operationId: getHTTPS
+      summary: How the web UI is served, and the certificate in use.
+      responses:
+        "200":
+          description: The current state.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HTTPS" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "405": { $ref: "#/components/responses/MethodNotAllowed" }
+    put:
+      tags: [info]
+      operationId: setHTTPS
+      summary: Choose plain HTTP, the self-signed certificate or your own (needs an admin).
+      description: Applies from the next connection on, and to every later start.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mode]
+              additionalProperties: false
+              properties:
+                mode: { type: string, enum: ["off", self, own] }
+                names: { type: array, maxItems: 32, items: { type: string }, description: "self: more host names and IP addresses for the certificate." }
+                cert_pem: { type: string, description: "own: the certificate, followed by its chain." }
+                key_pem: { type: string, description: "own: its private key. Refused over plain HTTP from another machine." }
+      responses:
+        "200":
+          description: Changed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HTTPS" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "405": { $ref: "#/components/responses/MethodNotAllowed" }
+        "409":
+          description: A start option decides (`locked_by`).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+  /api/https/cert:
+    get:
+      tags: [info]
+      operationId: getHTTPSCert
+      summary: The certificate in use, without its key.
+      responses:
+        "200":
+          description: The certificate, PEM.
+          content:
+            application/x-pem-file: { schema: { type: string } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: HTTPS is off.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "405": { $ref: "#/components/responses/MethodNotAllowed" }
 components:
   securitySchemes:
     session:
       type: apiKey
       in: cookie
       name: curveping_session
+      description: Named `__Host-curveping_session` when curveping serves HTTPS itself.
     bearer:
       type: http
       scheme: bearer
@@ -1091,6 +1162,22 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
   schemas:
+    HTTPS:
+      type: object
+      required: [mode, names]
+      properties:
+        mode: { type: string, enum: ["off", self, own] }
+        locked_by: { type: string, description: "The start option that decides, such as --http; absent when the web UI does." }
+        names: { type: array, items: { type: string }, description: "Extra names asked for (self)." }
+        cert:
+          type: object
+          description: What is served; absent when off.
+          required: [names, expires, fingerprint]
+          properties:
+            names: { type: array, items: { type: string } }
+            expires: { type: integer, format: int64, description: "Unix seconds." }
+            fingerprint: { type: string, description: "SHA-256, colon-separated hex." }
+        problem: { type: string, description: "Why HTTPS is not as chosen." }
     Error:
       type: object
       required: [error, code]
@@ -1100,7 +1187,7 @@ components:
           type: string
           description: For a program; fixed per status.
           enum: [bad_request, unauthorized, forbidden, not_found, method_not_allowed, conflict,
-                 too_large, unsupported_media_type, rate_limited, unavailable, internal]
+                 too_large, unsupported_media_type, https_required, rate_limited, unavailable, internal]
     Ok:
       type: object
       required: [ok]

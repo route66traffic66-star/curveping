@@ -34,6 +34,7 @@ The same API in machine-readable form: [openapi.yaml](openapi.yaml) (OpenAPI 3.1
    | 409 | `conflict` |
    | 413 | `too_large` |
    | 415 | `unsupported_media_type` |
+   | 426 | `https_required` (the address to use is in `Location`) |
    | 429 | `rate_limited` (with `Retry-After`) |
    | 500 | `internal` |
    | 503 | `unavailable` |
@@ -45,7 +46,8 @@ The same API in machine-readable form: [openapi.yaml](openapi.yaml) (OpenAPI 3.1
    exception is the compact sample format of `/api/series` (below), which predates
    these rules and is kept for compatibility.
 6. **Authentication.** The web UI signs in with `POST /api/login` and then sends
-   the `curveping_session` cookie. Machine clients use a bearer token
+   the `curveping_session` cookie (`__Host-curveping_session` when curveping
+   serves HTTPS itself). Machine clients use a bearer token
    (`Authorization: Bearer …`) where an endpoint says so. The `/api/stats` token is read-only by
    design: it can read statistics and nothing else, and there are no write
    tokens. Every write needs a signed-in admin session — with two
@@ -55,7 +57,10 @@ The same API in machine-readable form: [openapi.yaml](openapi.yaml) (OpenAPI 3.1
    itself while no login exists yet (see `POST /api/users`). A read-only
    account's writes are `403`. A missing or bad credential is `401`. Writes
    also refuse a cross-origin browser request (`403`).
-7. **Documented.** Every endpoint is listed below. A test compares this table with
+7. **HTTPS.** With [HTTPS](GUIDE.md#https) on, a call over plain HTTP gets `426`
+   and is not carried out, except `/api/version`, `/api/stats` and the calls of
+   cluster followers (`/api/cluster/join`, `/config`, `/report`).
+8. **Documented.** Every endpoint is listed below. A test compares this table with
    the routes the code registers, both ways.
 
 ## Endpoints
@@ -101,6 +106,9 @@ The same API in machine-readable form: [openapi.yaml](openapi.yaml) (OpenAPI 3.1
 | GET | /api/branding/logo | session | The custom logo image; 404 when none is set or while not registered. |
 | PUT | /api/branding/logo | admin session, registered | Set the logo. The body is the image itself: PNG, JPEG or GIF, at most 256 KB and 2048 pixels a side. |
 | DELETE | /api/branding/logo | admin session | Remove the custom logo; the CURVEPING wordmark returns. |
+| GET | /api/https | session | How the web UI is served: `{"mode", "names", "cert": {"names", "expires", "fingerprint"}}`. `mode` is `off` (plain HTTP), `self` or `own`; `names` are the extra names asked for; `cert` is absent when off. Also `locked_by`, the start option that decides, and `problem`, why it is not as chosen. |
+| PUT | /api/https | admin session | Change it, from the next connection on. Body `{"mode": "self", "names": ["monitor.lan", "192.168.1.10"]}`, `{"mode": "own", "cert_pem": "…", "key_pem": "…"}` or `{"mode": "off"}`. `409` when a start option decides. A private key sent over plain HTTP from another machine is a `400`. |
+| GET | /api/https/cert | session | The certificate in use (PEM, without the key), to add to a device's trusted ones; `404` when off. |
 | GET | /api/stats | bearer token | Per-target summary of the last 5 minutes, for Zabbix. Exists only with `--zabbix` ([template](../zabbix/template_curveping/7.0/README.md)). |
 
 "session" means: a signed-in session when curveping was started with a login,

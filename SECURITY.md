@@ -17,8 +17,13 @@ release notes of the version that fixes them, with credit if you want it.
 
 ## Scope and known design choices
 
-- curveping does not terminate TLS. Put it behind a reverse proxy with TLS, or bind
-  it to localhost, when it is reachable beyond a trusted network.
+- A new installation serves HTTPS with a self-signed certificate; one that existed
+  before keeps plain HTTP until HTTPS is turned on (Settings → HTTPS, or `--tls`).
+  Use your own certificate, or a reverse proxy with one, when curveping is reachable
+  beyond a trusted network.
+- With HTTPS on, pages and everything that carries a password or a session are
+  served over HTTPS only. `/api/version`, `/api/stats` and the cluster calls, which
+  bring a token or code of their own or need none, are also answered over plain HTTP.
 - Release archives carry SHA-256 checksums (`SHA256SUMS`).
 - Dependencies and the Go toolchain are checked with `govulncheck`, and the code
   with `staticcheck`, on every push; `govulncheck` also runs weekly.

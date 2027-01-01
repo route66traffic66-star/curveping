@@ -14,6 +14,7 @@
 - [Managing targets](#managing-targets)
 - [Probe plugins](#probe-plugins)
 - [Run as a systemd service](#run-as-a-systemd-service)
+- [HTTPS](#https)
 - [Behind a reverse proxy](#behind-a-reverse-proxy)
 - [Data, retention and backup](#data-retention-and-backup)
 - [Reading the chart](#reading-the-chart)
@@ -50,6 +51,7 @@ Everything after the image name is passed to curveping as-is (`--days=30`,
 | `CURVEPING_USER=admin` / `CURVEPING_PASSWD=change-me` | `user=admin passwd=change-me` (comma-separated for several) |
 | `CURVEPING_PASSWD_FILE=/run/secrets/curveping` | `passwd-file=...` — one password per line; works with Docker secrets |
 | `CURVEPING_DAYS=30` | `--days=30` (default and maximum 93) |
+| `CURVEPING_HTTP=1`, `CURVEPING_TLS=1`, `CURVEPING_TLS_CERT=...` + `CURVEPING_TLS_KEY=...` | `--http`, `--tls`, `--tls-cert=...` + `--tls-key=...` (see [HTTPS](#https)) |
 | `CURVEPING_ZABBIX=1` + `CURVEPING_ZABBIX_TOKEN=...` | `--zabbix` (optional Zabbix stats, see below) |
 
 A signed-in admin can always change targets; there is no separate editing
@@ -142,11 +144,14 @@ starts probing. The log looks like this:
 new database — seeded a demo target (www.google.com)
 [Demo] probing www.google.com
 curveping X.Y.Z up · 1 targets · targets editable in the web UI · listening on 0.0.0.0:8518 · data in ./data · 93-day retention
-➜  open http://localhost:8518 for the smoke graph
+➜  open https://localhost:8518 for the smoke graph
+   the certificate is self-signed, so the browser warns once: that is expected, continue. Its fingerprint (SHA-256):
+   54:49:D4:00:…
 web login enabled for 1 user(s)
 ```
 
-Open `http://<server>:8518` and log in. The first round is sent immediately;
+Open `https://<server>:8518`, continue past the browser's one-time warning
+(see [HTTPS](#https)) and log in. The first round is sent immediately;
 after that every target is probed on its own schedule
 (see [pace](#pace-and-interval)). Stop with Ctrl-C — pending data is flushed
 before exit.
@@ -224,7 +229,7 @@ nohup ./cping user=admin passwd=change-me >> curveping.log 2>&1 &
 pkill -x curveping
 ```
 
-Listen on `127.0.0.1:8518` only, when a reverse proxy in front handles access
+Listen on `127.0.0.1:8518` only, over plain HTTP, when a reverse proxy in front handles access
 (see [reverse proxy](#behind-a-reverse-proxy)):
 
 ```bash
@@ -263,7 +268,7 @@ There are two kinds of login, and they can be used together:
   other sessions out.
 
 The first web account: with no login configured yet, open curveping **from the
-machine it runs on** (`http://localhost:8518`) and create the first admin
+machine it runs on** (`https://localhost:8518`) and create the first admin
 under **Settings → Accounts**. That bootstrap is accepted only from this
 machine itself — a loopback connection and a local address — never from the
 network, so a fresh install cannot be claimed by whoever finds the port
@@ -459,9 +464,57 @@ admin — no stop, no special start line.
 If you are not using a reverse proxy, open the port:
 `sudo ufw allow 8518/tcp` or `sudo firewall-cmd --add-port=8518/tcp --permanent && sudo firewall-cmd --reload`.
 
+## HTTPS
+
+curveping serves HTTPS itself, on the same port 8518.
+
+- **A new installation** starts on HTTPS with a self-signed certificate. No
+  authority vouches for such a certificate, so each browser warns once: continue
+  anyway. To make sure it is the right one, compare its fingerprint with the one
+  curveping prints at start; to get rid of the warning, download the certificate
+  under **Settings → HTTPS** and add it to the trusted certificates of your
+  devices. It lasts a year and is renewed by itself, a month before its end.
+- **An installation made before HTTPS was built in** keeps plain HTTP when it is
+  upgraded. Turn HTTPS on when it suits you: **Settings → HTTPS**, or `--tls`.
+
+An address typed with `http://` is sent on to `https://`, so old bookmarks work.
+
+**Settings → HTTPS** (admins) changes it at once, without a restart, and is
+remembered:
+
+| Choice | What it does |
+|---|---|
+| HTTPS with a self-signed certificate | The default. Add the names and addresses you open the page by, such as `monitor.lan` or `192.168.1.10`, if you want browsers to accept the downloaded certificate there; `localhost` and the host name are always in it. |
+| HTTPS with your own certificate | Paste the certificate, followed by its chain, and the private key (PEM). Over plain HTTP the key is refused, unless you are on the machine itself: switch to the self-signed certificate first. |
+| HTTP, not encrypted | Passwords and pages cross the network in clear text. |
+
+The same on the command line; an option wins over the page, which then only
+shows what is in use:
+
+```bash
+./cping --tls                                               # self-signed
+./cping --tls-cert=fullchain.pem --tls-key=key.pem          # your own
+./cping --http                                              # plain HTTP
+```
+
+The files of `--tls-cert` and `--tls-key` are read at start: restart curveping
+after renewing them.
+
+With HTTPS on, plain HTTP still answers what machines ask with a token or code
+of their own, or without any: `/api/version` (health checks), `/api/stats`
+(Zabbix), and a cluster's join, pull and report calls. So a Zabbix host or a
+follower set up with an `http://` address keeps working; move it to `https://`
+when you can. Every other API call over plain HTTP gets `426`.
+
+Cannot get in any more? Start once with `--http`.
+
 ## Behind a reverse proxy
 
-Run curveping with `--localhost` and let the proxy provide TLS. Tell curveping the
+Run curveping with `--localhost` and let the proxy provide TLS. curveping then
+listens on this machine only and speaks plain HTTP, whatever **Settings → HTTPS**
+says. For a proxy on another machine or in another container, use `--http`
+instead, or have the proxy send `X-Forwarded-Proto: https`; otherwise curveping
+sends the browser on to `https://` again and again. Tell curveping the
 name the proxy serves with `--allow-host`:
 
 ```sh
@@ -517,7 +570,8 @@ proxy also sends `X-Forwarded-Proto: https`, the session cookie is marked `Secur
 
 Everything lives in `data/curveping.db` (plus `-wal` and `-shm` files while it runs):
 targets, raw rounds and hourly buckets. Web accounts live beside it in
-`data/users.json`; a cluster follower also has `data/cluster.json`. Back up
+`data/users.json`, the HTTPS choice and certificate in `data/https*`; a cluster
+follower also has `data/cluster.json`. Back up
 the whole `data/` directory and all of it comes along.
 
 | Tier | What | Kept | Used for views |
@@ -582,7 +636,8 @@ sudo setcap cap_net_raw+ep curveping       # only if you used ICMP option B
 sudo systemctl start curveping
 ```
 
-Schema changes are applied automatically on start.
+Schema changes are applied automatically on start. An installation on plain HTTP
+stays on plain HTTP; turn [HTTPS](#https) on when it suits you.
 
 **From 1.1.0:** the `targets/` directory and its `*.imported` files are no longer
 used; delete them.
@@ -603,6 +658,9 @@ so it comes back. The old daily table is dropped (hourly data covers the same sp
 | Forgot the only admin password | Stop curveping, run `./cping reset-password USERNAME` from the install directory, type the new password, start curveping again. |
 | Account changes say `accounts are managed on the cluster leader` | This host is a cluster follower. Make the change on the leader; it syncs down. |
 | A red bar says `without a login, curveping answers only at localhost, an IP address or a name given with --allow-host` | You opened curveping by a host name and it has no login. Start it with the `--allow-host=` line the bar shows, or set a login. See [reverse proxy](#behind-a-reverse-proxy). |
+| The browser says the connection is not private | The certificate is self-signed: continue anyway, or trust it — see [HTTPS](#https). |
+| The browser says too many redirects | A proxy in front does HTTPS and curveping does too. Start with `--localhost` or `--http` — see [reverse proxy](#behind-a-reverse-proxy). |
+| An API call says `this curveping is served over HTTPS` | Use the `https://` address (`curl -k`, or `--cacert` with the downloaded certificate), or start with `--http`. |
 | Saving a target says `cross-origin request refused` | Your proxy does not forward `Host` — see [reverse proxy](#behind-a-reverse-proxy). |
 | `bind: address already in use` | Another curveping is already running (e.g. the service, while you start a second copy by hand). |
 | Everyone was logged out | curveping restarted; sessions are kept in memory. |
@@ -630,7 +688,7 @@ curveping is a minimalist smokeping-like network oscilloscope with SQLite storag
 raw rounds are held hot for 2 days, then rolled up hourly and kept for 93 days
 (`--days` to shorten; 93 is the maximum). Burst detection (z-score) writes its verdict alongside each
 round, so the ◆ marks on the chart come straight from the store. Built-in Web UI
-with native auth — admin and read-only accounts — no Nginx, no Caddy, no
+with native auth — admin and read-only accounts — and HTTPS, no Nginx, no Caddy, no
 external database. Targets are rows in the same SQLite file; there is no config file.
 
 Sibling project: [pingping](https://github.com/route66traffic66-star/pingping) — the same

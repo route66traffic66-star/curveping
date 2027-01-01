@@ -2,6 +2,21 @@
 
 All notable changes to curveping are documented here.
 
+## Unreleased
+
+- HTTPS built in, on the same port. A new installation serves the web UI over
+  HTTPS with a self-signed certificate that it makes and renews itself (the
+  browser warns once), and sends `http://` on to `https://`. **An existing
+  installation keeps plain HTTP** until you turn HTTPS on under
+  **Settings → HTTPS** or start with `--tls`. Your own certificate goes in on
+  the same page or with `--tls-cert` / `--tls-key`; `--http` keeps plain HTTP.
+- `--localhost` stays plain HTTP, for the reverse proxy in front. Health checks
+  (`/api/version`), Zabbix and cluster followers set up with an `http://` address
+  go on working when HTTPS is on.
+- A cluster leader with a self-signed certificate puts its key's fingerprint into
+  the join code, so a follower can join it at its `https://` address and knows it
+  again.
+
 ## 1.0.0 - 2027-01-01
 
 - First release. SmokePing-style latency and packet-loss graphs from one
