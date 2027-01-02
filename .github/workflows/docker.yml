@@ -64,7 +64,7 @@ jobs:
           cleanup() { docker rm -f fp >/dev/null 2>&1 || true; }
           trap cleanup EXIT
           docker run -d --name fp -p 8518:8518 \
-            -e CURVEPING_USER=admin -e CURVEPING_PASSWD=pw \
+            -e CURVEPING_USER=admin -e CURVEPING_PASSWD=pw -e CURVEPING_TLS=1 \
             curveping:smoke
           ok=0
           for i in $(seq 1 20); do
@@ -75,8 +75,9 @@ jobs:
             sleep 1
           done
           test "$ok" = 1
-          # A new /data serves HTTPS with a self-signed certificate. Pages over
-          # plain HTTP are sent there; the health check keeps using plain HTTP.
+          # CURVEPING_TLS=1 serves HTTPS with a self-signed certificate. Pages
+          # over plain HTTP are sent there; the health check keeps plain HTTP.
+          # (HTTPS is off by default; the plain-HTTP container below is that.)
           test "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' http://127.0.0.1:8518/)" = "307 https://127.0.0.1:8518/"
           docker exec fp wget -q -O /dev/null http://127.0.0.1:8518/api/version
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' \
@@ -106,9 +107,9 @@ jobs:
           echo "$plugins" | grep -q '"runtime":"ruby"'
           echo "$plugins" | grep -q '"runtime":"bash"'
           docker logs fp
-          # CURVEPING_HTTP=1 keeps a new container on plain HTTP.
+          # A new container without CURVEPING_TLS stays on plain HTTP.
           docker rm -f fp >/dev/null
-          docker run -d --name fp -p 8518:8518 -e CURVEPING_HTTP=1 curveping:smoke
+          docker run -d --name fp -p 8518:8518 curveping:smoke
           for i in $(seq 1 20); do
             [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8518/login)" = 200 ] && break
             sleep 1
