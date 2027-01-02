@@ -42,8 +42,7 @@ mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traf
 
 On ARM, use `curveping-v1.1.0-linux-arm64.tar.gz` in place of the amd64 file.
 
-**Step 2 — open it.** Go to <https://localhost:8518>. The certificate is
-self-signed, so the browser warns once: continue anyway. A demo target
+**Step 2 — open it.** Go to <http://localhost:8518>. A demo target
 (`www.google.com`) is already there, so your first graph appears within a
 minute. There is no login yet — anyone who can reach the port can look,
 which is fine for a first try. The terminal also prints the exact lines
@@ -65,7 +64,7 @@ accounts** for everyone who only looks, and admin accounts for the people
 who change things. Those accounts are stored in `data/users.json`
 (password hashes only). With no login configured yet, the first admin
 account can be created from the machine curveping runs on itself
-(`https://localhost:8518`, **Settings → Accounts**) — never from the
+(`http://localhost:8518`, **Settings → Accounts**) — never from the
 network. Forgot a `passwd=` password? Nothing is stored — start again
 with a new one. A web account's password is reset by another admin under
 **Settings → Accounts** — or offline, with curveping stopped:
@@ -122,8 +121,8 @@ password in place of `change-me`):
 | Several users | `./cping user=alice,bob passwd=alice-pw,bob-pw` |
 | Edit targets and accounts | sign in as an admin in the web UI |
 | Keep 30 days of history (default and max 93) | `./cping --days=30 user=admin passwd=change-me` |
+| Serve HTTPS with a self-signed certificate | `./cping --tls user=admin passwd=change-me`, or **Settings → HTTPS** |
 | Use my own HTTPS certificate | `./cping --tls-cert=fullchain.pem --tls-key=key.pem user=admin passwd=change-me`, or **Settings → HTTPS** |
-| Plain HTTP instead of HTTPS | `./cping --http` |
 | Listen on 127.0.0.1 only, plain HTTP (behind a proxy) | `./cping --localhost` |
 | Run in the background | `nohup ./cping user=admin passwd=change-me >> curveping.log 2>&1 &` |
 | Check a setup before (re)starting: flags, login, data, port, plugins | `./cping --check user=admin passwd=change-me` |

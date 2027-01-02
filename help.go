@@ -13,8 +13,7 @@ One package: the cping binary, a built-in database and web UI, and the
 five official probe plugins in ./probes (DNS, LDAP, SMTP, SSH, traceroute),
 loaded by default. No config file.
 
-Start it, then open https://<this-server-ip>:8518 in a browser. The
-certificate is self-signed, so the browser warns once: continue anyway.
+Start it, then open http://<this-server-ip>:8518 in a browser.
 Data is kept in ./data under the directory you start it from:
 always start it from the same directory.
 
@@ -24,7 +23,7 @@ EXAMPLES
 
   1. Start it:
        ./cping
-     Open https://<this-server-ip>:8518 in a browser. A demo target
+     Open http://<this-server-ip>:8518 in a browser. A demo target
      (www.google.com) is already there, so the first graph appears within
      a minute. Nothing to log in to yet; targets can only be changed from localhost.
 
@@ -36,7 +35,7 @@ EXAMPLES
      Create read-only accounts under Settings → Accounts for everyday viewing.
      Those accounts are stored in ./data/users.json (password hashes only).
      With no login configured yet, the first admin account can be created
-     from this machine itself (open https://localhost:8518 there).
+     from this machine itself (open http://localhost:8518 there).
 
   Forgot the password? For a user=/passwd= login, nothing is stored:
   just start again with a new passwd=. Accounts made in the web UI are
@@ -64,7 +63,8 @@ EXAMPLES
     ./cping --port=9000
     ./cping --listen=192.168.1.10:9000
 
-  Serve HTTPS with your own certificate instead of the self-signed one:
+  Serve HTTPS, with a self-signed certificate or with your own:
+    ./cping --tls user=admin passwd=change-me
     ./cping --tls-cert=fullchain.pem --tls-key=key.pem user=admin passwd=change-me
 
   Upgrade: stop it, unpack the new package over this directory (the curveping

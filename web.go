@@ -343,7 +343,7 @@ func (a *webApp) handleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	a.throttle.success(key)
 	http.SetCookie(w, &http.Cookie{Name: sessionCookieName(r), Value: a.sess.issue(body.User, role, source, pwHash),
-		Path: "/", HttpOnly: true, Secure: viaTLS(r), MaxAge: 7 * 24 * 3600, SameSite: http.SameSiteLaxMode})
+		Path: "/", HttpOnly: true, Secure: claimsTLS(r), MaxAge: 7 * 24 * 3600, SameSite: http.SameSiteLaxMode})
 	writeJSON(w, map[string]bool{"ok": true})
 }
 
@@ -734,7 +734,7 @@ func sameOrigin(r *http.Request) bool {
 		return false
 	}
 	// A page served over TLS is not written to from a plain-http origin.
-	return !viaTLS(r) || u.Scheme == "https"
+	return !claimsTLS(r) || u.Scheme == "https"
 }
 
 // literalHost reports whether a Host header names this machine by an IP
@@ -849,6 +849,14 @@ func hostRefusal(hostport string) string {
 // X-Forwarded-Proto must not pass either.
 func viaTLS(r *http.Request) bool {
 	return r.TLS != nil || proxyTLS(r)
+}
+
+// claimsTLS is viaTLS that takes anyone's word for X-Forwarded-Proto. Only the
+// cookie's Secure flag and the origin check read it, and both only get
+// stricter, so a forged header gains nothing, and a proxy that nobody named
+// with --trusted-proxy still gets a Secure cookie.
+func claimsTLS(r *http.Request) bool {
+	return r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
 }
 
 // proxyTLS reports HTTPS done by a proxy, for what is not only stricter: the

@@ -341,10 +341,10 @@ func checkMachine(s setup) []machineCheck {
 
 // checkTLS reports how the page would be served. A certificate put in through
 // the web UI that cannot be used is a warning: a self-signed one takes its
-// place. One given on the command line is refused in prepare already.
+// place. One given on the command line that cannot be read is refused in
+// prepare already; outside its dates it is served, with a warning.
 func checkTLS(s setup) machineCheck {
 	c := machineCheck{name: "https", warnOnly: true}
-	own := filepath.Join(s.cfg.DataDir, tlsOwnFileName)
 	switch {
 	case s.tls.problem != "":
 		c.err = errors.New(s.tls.problem)
@@ -354,9 +354,14 @@ func checkTLS(s setup) machineCheck {
 		c.detail = "on, self-signed certificate"
 	case s.tls.cert != "":
 		c.detail = "on, " + s.tls.cert
+		if cert, err := loadCertFiles(s.tls.cert, s.tls.key); err == nil {
+			if err := certDates(cert.Leaf, time.Now()); err != nil {
+				c.err = fmt.Errorf("%w; it would be served all the same", err)
+			}
+		}
 	default:
 		c.detail = "on, your own certificate"
-		if _, err := loadCertFiles(own, own); err != nil {
+		if _, err := loadSavedCert(s.cfg.DataDir); err != nil {
 			c.err = fmt.Errorf("your own certificate cannot be used, a self-signed one would be served: %v", err)
 		}
 	}
