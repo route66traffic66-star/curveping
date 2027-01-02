@@ -844,10 +844,11 @@ func hostRefusal(hostport string) string {
 }
 
 // viaTLS reports whether the browser reached us over HTTPS: directly, or
-// through a proxy that says so. Only the cookie's Secure flag and the origin
-// check read it, and both only get stricter, so a forged header gains nothing.
+// through a --trusted-proxy that says so. The header from anyone else is
+// ignored: the HTTPS gate and the private-key check read this, and a forged
+// X-Forwarded-Proto must not pass either.
 func viaTLS(r *http.Request) bool {
-	return r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
+	return r.TLS != nil || proxyTLS(r)
 }
 
 // proxyTLS reports HTTPS done by a proxy, for what is not only stricter: the

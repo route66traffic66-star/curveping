@@ -35,10 +35,10 @@ curveping 回答的是"这条链路质量怎么样、从什么时候开始变差
 **第 1 步 — 下载并启动**（Linux x86-64，一条命令）：
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.1.0/curveping-v1.1.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
-ARM 机器把文件名换成 `curveping-v1.0.1-linux-arm64.tar.gz`。
+ARM 机器把文件名换成 `curveping-v1.1.0-linux-arm64.tar.gz`。
 
 **第 2 步 — 打开它。** 访问 <https://localhost:8518>。证书是自签的，浏览器会
 警告一次，选择继续访问即可。里面已经有一个演示目标（`www.google.com`），所以一分钟内就会出现你的第一张图表。目前还没有登录——
@@ -116,8 +116,7 @@ leader 上管理并同步到 follower，同一批人在每个节点都能登录�
 参数可以按任意顺序排列；默认端口是 8518（`--port=N` 或 `--listen=host:port` 可改）。每次启动都会记录一份简短的安全
 摘要（监听位置、登录、编辑、Zabbix、插件）；任何暴露在外的项目都会标上 `!`。
 
-**HTTPS：** 新安装默认用自签证书提供 HTTPS，证书到期前自动更新。从 1.0.1 或更早版本升级上来的
-仍用 `http://`，直到你在 **设置 → HTTPS** 里打开它——见[指南](docs/GUIDE.md#https)。
+**HTTPS：** 内置，默认关闭。在 **设置 → HTTPS** 里打开，或用 `--tls`：自签证书到期前自动更新，也可用自己的证书——见[指南](docs/GUIDE.md#https)。
 
 **对比：** 图表下方的 **COMPARE** 菜单会把上一时段、昨天或上周以虚线中位数
 叠加显示。

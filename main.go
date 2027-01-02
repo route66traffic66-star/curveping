@@ -45,7 +45,7 @@ func main() {
 	join := flag.String("join", "", "follow the cluster leader at this address (join code in CURVEPING_JOIN_CODE)")
 	nodeName := flag.String("node-name", "", "this follower's name in the cluster (default: the host name)")
 	httpOnly := flag.Bool("http", false, "serve the web UI over plain HTTP only (also CURVEPING_HTTP=1)")
-	useTLS := flag.Bool("tls", false, "serve the web UI over HTTPS with a self-signed certificate; a new installation does so by itself (also CURVEPING_TLS=1)")
+	useTLS := flag.Bool("tls", false, "serve the web UI over HTTPS with a self-signed certificate (also CURVEPING_TLS=1); off by default")
 	tlsCert := flag.String("tls-cert", "", "serve the web UI over HTTPS with this PEM certificate (also CURVEPING_TLS_CERT)")
 	tlsKey := flag.String("tls-key", "", "the private key of --tls-cert (also CURVEPING_TLS_KEY)")
 	leave := flag.String("leave", "", "leave the cluster and exit: keep (synced targets become local) or stop")

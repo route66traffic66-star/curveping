@@ -119,6 +119,11 @@ func normalizeTarget(t *TargetCfg) error {
 	if t.Host == "" || len(t.Host) > 253 || strings.ContainsFunc(t.Host, unicode.IsSpace) || numericButNotIP(t.Host) {
 		return fmt.Errorf("invalid host %q", t.Host)
 	}
+	if ip := net.ParseIP(t.Host); ip != nil {
+		if err := checkPublic(ip); err != nil {
+			return err
+		}
+	}
 	return normalizePaceName(t)
 }
 

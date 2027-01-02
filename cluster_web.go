@@ -30,7 +30,7 @@ func writeLeaderMarker(dir string) error {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(dir, leaderMarkerName),
+	return writeFileAtomic(filepath.Join(dir, leaderMarkerName),
 		[]byte("This host leads its curveping cluster (chosen in the web UI). Delete this file to stop leading.\n"), 0o600)
 }
 
@@ -64,6 +64,7 @@ func (a *webApp) becomeLeader(w http.ResponseWriter, r *http.Request, _ int64) {
 	// Promotion: the account table this host has (a former follower's
 	// replica included) becomes the authoritative one, version and all.
 	if err := a.userStore.makeAuthoritative(); err != nil {
+		_ = os.Remove(filepath.Join(a.cfg.DataDir, leaderMarkerName))
 		internalErr(w, fmt.Errorf("making the accounts local: %w", err))
 		return
 	}
@@ -92,11 +93,12 @@ func (a *webApp) followLeader(w http.ResponseWriter, r *http.Request, _ int64) {
 		body.NodeName, _ = os.Hostname()
 	}
 	a.cfg.roleMu.Lock()
-	defer a.cfg.roleMu.Unlock()
 	if a.cfg.cluster() != nil {
+		a.cfg.roleMu.Unlock()
 		jsonErr(w, http.StatusConflict, errNotStandalone.Error())
 		return
 	}
+	a.cfg.roleMu.Unlock()
 	_, pin := splitJoinCode(body.Code)
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()
@@ -105,9 +107,26 @@ func (a *webApp) followLeader(w http.ResponseWriter, r *http.Request, _ int64) {
 		jsonErr(w, http.StatusBadRequest, strings.Replace(err.Error(), "--join needs", "the leader field needs", 1))
 		return
 	}
+	a.cfg.roleMu.Lock()
+	if winner := a.cfg.cluster(); winner != nil {
+		// Another join (or becoming leader) won while this one was talking
+		// to the leader. Never delete the winner's cluster file: put it
+		// back if this join overwrote it, and remove only our own file
+		// when the winner is a leader, which has none.
+		if winner.file.Token != "" {
+			_ = writeClusterFile(a.cfg.DataDir, winner.file)
+		} else if cur, ok, err := readClusterFile(a.cfg.DataDir); err == nil && ok &&
+			cur.NodeID == f.NodeID && cur.Token == f.Token {
+			_ = os.Remove(filepath.Join(a.cfg.DataDir, clusterFileName))
+		}
+		a.cfg.roleMu.Unlock()
+		jsonErr(w, http.StatusConflict, errNotStandalone.Error())
+		return
+	}
 	c := newFollower(f)
 	c.users = a.userStore
 	a.cfg.setCluster(c)
+	a.cfg.roleMu.Unlock()
 	log.Printf("cluster: the leader's accounts will replace this host's account table at the first sync")
 	goBackground(func() { c.syncLoop(a.store, a.run, c.until(a.cfg.Stop)) })
 	goBackground(func() { c.reportLoop(a.store, c.until(a.cfg.Stop)) })

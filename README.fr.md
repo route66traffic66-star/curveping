@@ -23,10 +23,10 @@
 **Étape 1 — téléchargez et lancez-le** (Linux x86-64, une seule commande) :
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.1.0/curveping-v1.1.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
-On ARM, use `curveping-v1.0.1-linux-arm64.tar.gz` in place of the amd64 file.
+On ARM, use `curveping-v1.1.0-linux-arm64.tar.gz` in place of the amd64 file.
 
 **Étape 2 — ouvrez-le.** Allez sur <https://localhost:8518>. Le certificat est
 auto-signé, donc le navigateur avertit une fois : continuez malgré tout.
@@ -112,10 +112,9 @@ défaut est 8518 (`--port=N` ou `--listen=host:port` le change). Chaque démarra
 il écoute, connexion, modification, Zabbix, extensions) ; tout ce qui est
 exposé est marqué `!`.
 
-**HTTPS :** une nouvelle installation sert la page en HTTPS avec un
-certificat auto-signé qui se renouvelle tout seul. Une installation mise à
-jour depuis 1.0.1 ou une version antérieure reste en `http://` jusqu'à ce que vous activiez HTTPS dans
-**Réglages → HTTPS** — voir [le guide](docs/GUIDE.md#https).
+**HTTPS :** intégré, désactivé par défaut. Activez-le dans
+**Réglages → HTTPS** ou avec `--tls` : un certificat auto-signé qui se
+renouvelle tout seul, ou le vôtre — voir [le guide](docs/GUIDE.md#https).
 
 **Comparaison :** le menu **COMPARE** sous le graphique superpose la
 période précédente, hier ou la semaine dernière sous forme de ligne de

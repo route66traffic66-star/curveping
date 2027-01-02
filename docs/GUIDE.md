@@ -86,11 +86,11 @@ volume; it replaces the image's, under the same rules.
 
 ```bash
 sudo mkdir -p /opt/curveping && sudo chown "$USER": /opt/curveping && cd /opt/curveping
-wget https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz
-# On ARM (Raspberry Pi, ARM cloud hosts) use curveping-v1.0.1-linux-arm64.tar.gz instead.
-wget https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/SHA256SUMS
-sha256sum --ignore-missing -c SHA256SUMS     # expect: curveping-v1.0.1-linux-amd64.tar.gz: OK
-tar --no-same-owner -xzf curveping-v1.0.1-linux-amd64.tar.gz
+wget https://github.com/route66traffic66-star/curveping/releases/download/v1.1.0/curveping-v1.1.0-linux-amd64.tar.gz
+# On ARM (Raspberry Pi, ARM cloud hosts) use curveping-v1.1.0-linux-arm64.tar.gz instead.
+wget https://github.com/route66traffic66-star/curveping/releases/download/v1.1.0/SHA256SUMS
+sha256sum --ignore-missing -c SHA256SUMS     # expect: curveping-v1.1.0-linux-amd64.tar.gz: OK
+tar --no-same-owner -xzf curveping-v1.1.0-linux-amd64.tar.gz
 ./cping --version
 ```
 
@@ -478,14 +478,14 @@ If you are not using a reverse proxy, open the port:
 curveping serves HTTPS itself, on the same port (8518, or the one `--port` or
 `--listen` names).
 
-- **A new installation** starts on HTTPS with a self-signed certificate. No
-  authority vouches for such a certificate, so each browser warns once: continue
-  anyway. To make sure it is the right one, compare its fingerprint with the one
-  curveping prints at start; to get rid of the warning, download the certificate
-  under **Settings → HTTPS** and add it to the trusted certificates of your
-  devices. It lasts a year and is renewed by itself, a month before its end.
-- **An installation made before HTTPS was built in** keeps plain HTTP when it is
-  upgraded. Turn HTTPS on when it suits you: **Settings → HTTPS**, or `--tls`.
+- **HTTPS is off by default**, for a new installation and an upgraded one
+  alike. Turn it on when it suits you: **Settings → HTTPS**, or `--tls`.
+- **With the self-signed certificate**, no authority vouches for it, so each
+  browser warns once: continue anyway. To make sure it is the right one,
+  compare its fingerprint with the one curveping prints at start; to get rid
+  of the warning, download the certificate under **Settings → HTTPS** and add
+  it to the trusted certificates of your devices. It lasts a year and is
+  renewed by itself, a month before its end.
 
 An address typed with `http://` is sent on to `https://`, so old bookmarks work.
 
@@ -494,7 +494,7 @@ remembered:
 
 | Choice | What it does |
 |---|---|
-| HTTPS with a self-signed certificate | The default. Add the names and addresses you open the page by, such as `monitor.lan` or `192.168.1.10`, if you want browsers to accept the downloaded certificate there; `localhost` and the host name are always in it. |
+| HTTPS with a self-signed certificate | Add the names and addresses you open the page by, such as `monitor.lan` or `192.168.1.10`, if you want browsers to accept the downloaded certificate there; `localhost` and the host name are always in it. |
 | HTTPS with your own certificate | Paste the certificate, followed by its chain, and the private key (PEM). Over plain HTTP the key is refused, unless you are on the machine itself: switch to the self-signed certificate first. |
 | HTTP, not encrypted | Passwords and pages cross the network in clear text. |
 
@@ -523,8 +523,9 @@ Cannot get in any more? Start once with `--http`.
 Run curveping with `--localhost` (or `--listen=127.0.0.1:PORT`) and let the proxy
 provide TLS. curveping then listens on this machine only and speaks plain HTTP,
 whatever **Settings → HTTPS** says. For a proxy on another machine or in another container, use `--http`
-instead, or have the proxy send `X-Forwarded-Proto: https`; otherwise curveping
-sends the browser on to `https://` again and again. Tell curveping the
+instead, or have the proxy send `X-Forwarded-Proto: https` and name the proxy
+with `--trusted-proxy`; from anyone else that header is ignored, and
+curveping sends the browser on to `https://` again and again. Tell curveping the
 name the proxy serves with `--allow-host`:
 
 ```sh

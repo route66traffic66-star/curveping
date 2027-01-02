@@ -516,12 +516,14 @@ func (a *webApp) revokeClusterNode(w http.ResponseWriter, r *http.Request, id in
 		case err != nil:
 			internalErr(w, err)
 		default:
+			a.reportRate.remove(id)
 			log.Printf("cluster: revoked node %d record deleted", id)
 			writeJSON(w, map[string]bool{"ok": true})
 		}
 	case err != nil:
 		internalErr(w, err)
 	default:
+		a.reportRate.remove(id)
 		log.Printf("cluster: node %d revoked", id)
 		writeJSON(w, map[string]bool{"ok": true})
 	}

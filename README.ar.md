@@ -22,10 +22,10 @@
 **الخطوة 1 — نزّله وشغّله** (Linux x86-64، بأمر واحد):
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.1.0/curveping-v1.1.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
-On ARM, use `curveping-v1.0.1-linux-arm64.tar.gz` in place of the amd64 file.
+On ARM, use `curveping-v1.1.0-linux-arm64.tar.gz` in place of the amd64 file.
 
 **الخطوة 2 — افتحه.** اذهب إلى <https://localhost:8518>. الشهادة موقّعة
 ذاتيًا، لذا يحذّر المتصفح مرة واحدة: تابع رغم ذلك. يوجد هدف تجريبي
@@ -103,9 +103,8 @@ curveping واحد يقيس من مكان واحد. لمراقبة الخدما�
 ملخص أمان قصيرًا (أين يستمع، تسجيل الدخول، التحرير، Zabbix،
 الإضافات)؛ وأي شيء مكشوف يُعلَّم بـ `!`.
 
-**HTTPS:** يعمل التثبيت الجديد عبر HTTPS بشهادة موقّعة ذاتيًا تتجدد
-تلقائيًا. أما التثبيت المُرقّى من 1.0.1 أو إصدار أقدم فيبقى على `http://` حتى تفعّل HTTPS من
-**الإعدادات ← HTTPS** — انظر [الدليل](docs/GUIDE.md#https).
+**HTTPS:** مدمج ومغلق افتراضيًا. فعّله من **الإعدادات ← HTTPS** أو بـ `--tls`:
+شهادة موقّعة ذاتيًا تتجدد تلقائيًا، أو شهادتك الخاصة — انظر [الدليل](docs/GUIDE.md#https).
 
 **المقارنة:** قائمة **COMPARE** أسفل الرسم البياني تُركّب الفترة
 السابقة أو أمس أو الأسبوع الماضي كخط وسيط متقطع.

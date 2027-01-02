@@ -37,10 +37,10 @@ curveping answers "how good is this link, and since when", not "is it up". If yo
 **Step 1 — download and start it** (Linux x86-64, one command):
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.1.0/curveping-v1.1.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
-On ARM, use `curveping-v1.0.1-linux-arm64.tar.gz` in place of the amd64 file.
+On ARM, use `curveping-v1.1.0-linux-arm64.tar.gz` in place of the amd64 file.
 
 **Step 2 — open it.** Go to <https://localhost:8518>. The certificate is
 self-signed, so the browser warns once: continue anyway. A demo target
@@ -135,7 +135,7 @@ Arguments can come in any order; the default port is 8518 (`--port=N` or
 security summary (where it listens, login, editing, Zabbix, plugins); anything exposed
 is marked `!`.
 
-**HTTPS:** a new installation serves HTTPS with a self-signed certificate that it renews itself. One upgraded from 1.0.1 or earlier stays on `http://` until you turn HTTPS on under **Settings → HTTPS** — see [the guide](docs/GUIDE.md#https).
+**HTTPS:** built in, off by default. Turn it on under **Settings → HTTPS** or with `--tls`: a self-signed certificate that renews itself, or your own — see [the guide](docs/GUIDE.md#https).
 
 **Compare:** the **COMPARE** menu under the chart overlays the previous period, yesterday or last week as a dashed median line.
 

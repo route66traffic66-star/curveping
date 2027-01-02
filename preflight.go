@@ -251,7 +251,12 @@ func runCheck(w io.Writer, s setup, problems []error) int {
 	for _, c := range machine {
 		status := "ok  "
 		if c.err != nil {
-			status = "FAIL"
+			var mr *missingRuntime
+			if errors.As(c.err, &mr) {
+				status = "skip"
+			} else {
+				status = "FAIL"
+			}
 		}
 		detail := c.detail
 		if c.err != nil {
@@ -450,7 +455,7 @@ func checkProbes(dir string) []machineCheck {
 		m, _, err := inspectProbe(filepath.Join(dir, e.Name()))
 		if err != nil {
 			out = append(out, machineCheck{name: "probe", warnOnly: true,
-				err: fmt.Errorf("%s would be skipped: %v", e.Name(), err)})
+				err: fmt.Errorf("%s would be skipped: %w", e.Name(), err)})
 			continue
 		}
 		out = append(out, machineCheck{name: "probe", detail: m.Type + " would load", probes: []string{m.Type}})

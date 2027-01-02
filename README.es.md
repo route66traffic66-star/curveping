@@ -23,10 +23,10 @@
 **Paso 1 — descárgala y arráncala** (Linux x86-64, un solo comando):
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.1.0/curveping-v1.1.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
-On ARM, use `curveping-v1.0.1-linux-arm64.tar.gz` in place of the amd64 file.
+On ARM, use `curveping-v1.1.0-linux-arm64.tar.gz` in place of the amd64 file.
 
 **Paso 2 — ábrela.** Ve a <https://localhost:8518>. El certificado es
 autofirmado, así que el navegador avisa una vez: continúa de todos modos.
@@ -111,10 +111,9 @@ Cada arranque registra un breve resumen de seguridad (dónde escucha,
 inicio de sesión, edición, Zabbix, plugins); todo lo expuesto se marca
 con `!`.
 
-**HTTPS:** una instalación nueva sirve HTTPS con un certificado autofirmado
-que se renueva solo. Una actualizada desde 1.0.1 o anterior sigue en `http://` hasta
-que actives HTTPS en **Ajustes → HTTPS**; consulta
-[la guía](docs/GUIDE.md#https).
+**HTTPS:** integrado, desactivado por defecto. Actívalo en
+**Ajustes → HTTPS** o con `--tls`: un certificado autofirmado que se renueva
+solo, o el tuyo propio; consulta [la guía](docs/GUIDE.md#https).
 
 **Comparar:** el menú **COMPARE** bajo el gráfico superpone el periodo
 anterior, ayer o la semana pasada como una línea de mediana discontinua.

@@ -23,10 +23,10 @@
 **Шаг 1 — скачайте и запустите** (Linux x86-64, одна команда):
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.1.0/curveping-v1.1.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
-On ARM, use `curveping-v1.0.1-linux-arm64.tar.gz` in place of the amd64 file.
+On ARM, use `curveping-v1.1.0-linux-arm64.tar.gz` in place of the amd64 file.
 
 **Шаг 2 — откройте.** Перейдите на <https://localhost:8518>. Сертификат
 самоподписанный, поэтому браузер предупредит один раз: всё равно
@@ -110,10 +110,9 @@ docker run -d --name curveping --restart unless-stopped -p 8518:8518 -v curvepin
 пишет в лог краткую сводку по безопасности (где слушает, вход,
 редактирование, Zabbix, плагины); всё открытое наружу помечается `!`.
 
-**HTTPS:** новая установка работает по HTTPS с самоподписанным
-сертификатом, который обновляется сам. Установка, обновлённая с 1.0.1 или более ранней версии,
-остаётся на `http://`, пока вы не включите HTTPS в **Настройки → HTTPS** —
-см. [руководство](docs/GUIDE.md#https).
+**HTTPS:** встроен, по умолчанию выключен. Включите его в
+**Настройки → HTTPS** или через `--tls`: самоподписанный сертификат,
+который обновляется сам, или ваш собственный — см. [руководство](docs/GUIDE.md#https).
 
 **Сравнение:** меню **COMPARE** под графиком накладывает предыдущий
 период, вчера или прошлую неделю пунктирной линией медианы.

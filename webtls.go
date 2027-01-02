@@ -7,9 +7,9 @@ package main
 // API call that would carry a password or a session is refused, and the calls
 // machines make with a token of their own go on working (plainHTTPAllowed).
 //
-// A new installation starts with a self-signed certificate. One that existed
-// before keeps plain HTTP until somebody turns HTTPS on, in Settings -> HTTPS
-// or with --tls. The choice and the certificate live in the data directory:
+// HTTPS is off until somebody turns it on, in Settings -> HTTPS or with
+// --tls; a new installation and an old one alike start on plain HTTP. The
+// choice and the certificate live in the data directory:
 //
 //	https.json      the choice, and the names the certificate is to carry
 //	https-self.pem  the self-signed certificate and its key
@@ -79,7 +79,6 @@ type tlsPlan struct {
 	mode      string
 	lock      string // the start option that decides; "" leaves it to Settings -> HTTPS
 	cert, key string // --tls-cert and --tls-key
-	fresh     bool   // a new installation that did not ask for plain HTTP
 	names     []string
 	hosts     []string // --allow-host names: the certificate carries them too
 	problem   string   // the saved choice cannot be read
@@ -98,9 +97,17 @@ type savedTLS struct {
 func planTLS(dir string, f tlsFlags, local string, getenv func(string) string) (tlsPlan, error) {
 	named := [3]string{"--tls-cert", "--tls", "--http"}
 	if f == (tlsFlags{}) {
+		for _, name := range []string{"CURVEPING_HTTP", "CURVEPING_TLS"} {
+			if v := getenv(name); v != "" && v != "1" && v != "0" {
+				log.Printf("WARNING: %s=%q is ignored: give 1 to turn it on, or leave it unset", name, v)
+			}
+		}
 		f = tlsFlags{http: getenv("CURVEPING_HTTP") == "1", tls: getenv("CURVEPING_TLS") == "1",
 			cert: getenv("CURVEPING_TLS_CERT"), key: getenv("CURVEPING_TLS_KEY")}
 		named = [3]string{"CURVEPING_TLS_CERT", "CURVEPING_TLS", "CURVEPING_HTTP"}
+	} else if getenv("CURVEPING_HTTP") != "" || getenv("CURVEPING_TLS") != "" ||
+		getenv("CURVEPING_TLS_CERT") != "" || getenv("CURVEPING_TLS_KEY") != "" {
+		log.Printf("WARNING: HTTPS start options are given, so CURVEPING_HTTP, CURVEPING_TLS, CURVEPING_TLS_CERT and CURVEPING_TLS_KEY are ignored")
 	}
 	p := tlsPlan{mode: tlsOff, cert: f.cert, key: f.key}
 	saved, err := readSavedTLS(dir)
@@ -110,8 +117,6 @@ func planTLS(dir string, f tlsFlags, local string, getenv func(string) string) (
 	case !errors.Is(err, fs.ErrNotExist):
 		// Somebody chose something here; never guess that it was plain HTTP.
 		p.mode, p.problem = tlsSelf, err.Error()
-	case !hasDatabase(dir) && !f.http:
-		p.mode, p.fresh = tlsSelf, true
 	}
 	switch {
 	case f.http && (f.tls || f.cert != "" || f.key != ""):
@@ -131,11 +136,6 @@ func planTLS(dir string, f tlsFlags, local string, getenv func(string) string) (
 		p.mode, p.lock = tlsOff, local
 	}
 	return p, nil
-}
-
-func hasDatabase(dir string) bool {
-	_, err := os.Stat(filepath.Join(dir, "curveping.db"))
-	return !errors.Is(err, fs.ErrNotExist)
 }
 
 func readSavedTLS(dir string) (savedTLS, error) {
@@ -170,13 +170,6 @@ type webTLS struct {
 // and never falls back to plain HTTP by itself.
 func openWebTLS(dir string, p tlsPlan) (*webTLS, error) {
 	t := &webTLS{dir: dir, lock: p.lock, hosts: p.hosts, mode: p.mode, names: p.names, problem: p.problem}
-	if p.fresh {
-		// Before the database exists, or the next start would take this for
-		// an old installation.
-		if err := t.save(tlsSelf, nil); err != nil {
-			return nil, err
-		}
-	}
 	if t.mode == tlsOwn {
 		var c *tls.Certificate
 		var err error
@@ -188,6 +181,9 @@ func openWebTLS(dir string, p tlsPlan) (*webTLS, error) {
 			t.mode, t.problem = tlsSelf, "your own certificate cannot be used, a self-signed one is served instead: "+err.Error()
 		}
 		t.cert = c
+		if c != nil && t.problem == "" && time.Until(c.Leaf.NotAfter) <= certSoon {
+			t.problem = "your own certificate expires on " + c.Leaf.NotAfter.Format(time.DateOnly) + "; put in a new one before then"
+		}
 	}
 	if t.mode == tlsSelf {
 		c, err := t.selfSigned(t.names, time.Now())
@@ -341,6 +337,13 @@ func parseCert(certPEM, keyPEM []byte) (*tls.Certificate, error) {
 	}
 	if k, ok := c.Leaf.PublicKey.(*rsa.PublicKey); ok && k.N.BitLen() < 2048 {
 		return nil, fmt.Errorf("the RSA key has only %d bits; browsers want 2048 or more", k.N.BitLen())
+	}
+	now := time.Now()
+	if now.Before(c.Leaf.NotBefore) {
+		return nil, fmt.Errorf("the certificate is not valid before %s", c.Leaf.NotBefore.Format(time.DateOnly))
+	}
+	if now.After(c.Leaf.NotAfter) {
+		return nil, fmt.Errorf("the certificate expired on %s", c.Leaf.NotAfter.Format(time.DateOnly))
 	}
 	return &c, nil
 }
@@ -584,9 +587,9 @@ func plainHTTPAllowed(r *http.Request) bool {
 	return false
 }
 
-// gate sends plain HTTP to HTTPS while HTTPS is on. A proxy that says the
-// browser came over HTTPS is let through: sending it on would only loop. The
-// header may be forged, which gains nothing: it spares the sender a redirect.
+// gate sends plain HTTP to HTTPS while HTTPS is on. A --trusted-proxy that
+// says the browser came over HTTPS is let through: sending it on would only
+// loop. The same header from anyone else is ignored (viaTLS).
 func (t *webTLS) gate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.TLS != nil && t.hsts() {
@@ -711,9 +714,6 @@ func (t *webTLS) change(c tlsChange, now time.Time) error {
 		if cert, err = parseCert([]byte(c.Cert), []byte(c.Key)); err != nil {
 			return err
 		}
-		if now.After(cert.Leaf.NotAfter) {
-			return fmt.Errorf("the certificate expired on %s", cert.Leaf.NotAfter.Format(time.DateOnly))
-		}
 		if err := writeFileAtomic(own, []byte(strings.TrimSpace(c.Cert)+"\n"+strings.TrimSpace(c.Key)+"\n"), 0o600); err != nil {
 			return fmt.Errorf("%w: %w", errTLSSave, err)
 		}
@@ -730,6 +730,9 @@ func (t *webTLS) change(c tlsChange, now time.Time) error {
 		}
 	}
 	t.mode, t.names, t.cert, t.problem, t.retry = c.Mode, names, cert, "", time.Time{}
+	if c.Mode == tlsOwn && cert.Leaf.NotAfter.Sub(now) <= certSoon {
+		t.problem = "your own certificate expires on " + cert.Leaf.NotAfter.Format(time.DateOnly) + "; put in a new one before then"
+	}
 	return nil
 }
 

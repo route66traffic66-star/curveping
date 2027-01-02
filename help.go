@@ -26,7 +26,7 @@ EXAMPLES
        ./cping
      Open https://<this-server-ip>:8518 in a browser. A demo target
      (www.google.com) is already there, so the first graph appears within
-     a minute. Nothing to log in to yet, and targets cannot be changed.
+     a minute. Nothing to log in to yet; targets can only be changed from localhost.
 
   2. Give it a login. Stop curveping (Ctrl-C) and start it with a user name
      and a password — pick your own; "change-me" is only an example:
@@ -99,10 +99,8 @@ FLAGS
   --port=N        listen on port N instead of 8518
   --http          plain HTTP only (also CURVEPING_HTTP=1)
   --tls           HTTPS with a self-signed certificate, kept in ./data and
-                  renewed by itself (also CURVEPING_TLS=1). A new installation
-                  does this without the flag; one made before HTTPS was built in
-                  stays on http:// until you turn it on, here or under
-                  Settings, HTTPS
+                  renewed by itself (also CURVEPING_TLS=1). HTTPS is off
+                  until you turn it on, here or under Settings, HTTPS
   --tls-cert=F --tls-key=F  HTTPS with your own certificate and key, PEM files
                   (also CURVEPING_TLS_CERT, CURVEPING_TLS_KEY)
   --days=N        days of history to keep (default 93, max 93)

@@ -17,8 +17,8 @@ release notes of the version that fixes them, with credit if you want it.
 
 ## Scope and known design choices
 
-- A new installation serves HTTPS with a self-signed certificate; one that existed
-  before keeps plain HTTP until HTTPS is turned on (Settings → HTTPS, or `--tls`).
+- HTTPS is built in and off by default; turn it on under Settings → HTTPS or
+  with `--tls` (self-signed certificate), or use your own certificate.
   Use your own certificate, or a reverse proxy with one, when curveping is reachable
   beyond a trusted network.
 - With HTTPS on, pages and everything that carries a password or a session are
