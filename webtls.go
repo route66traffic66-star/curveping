@@ -177,7 +177,11 @@ func openWebTLS(dir string, p tlsPlan) (*webTLS, error) {
 			if c, err = loadCertFiles(p.cert, p.key); err != nil {
 				return nil, fmt.Errorf("--tls-cert/--tls-key: %w", err)
 			}
-		} else if c, err = loadCertFiles(filepath.Join(dir, tlsOwnFileName), filepath.Join(dir, tlsOwnFileName)); err != nil {
+			if err := certDates(c.Leaf, time.Now()); err != nil {
+				// Probing matters more than the page: start, and say so.
+				t.problem = err.Error() + "; it is served all the same and browsers warn: replace the file and restart"
+			}
+		} else if c, err = loadSavedCert(dir); err != nil {
 			t.mode, t.problem = tlsSelf, "your own certificate cannot be used, a self-signed one is served instead: "+err.Error()
 		}
 		t.cert = c
@@ -316,8 +320,22 @@ func certHas(c *x509.Certificate, names []string) bool {
 	return true
 }
 
+// loadSavedCert reads the certificate put in through the web UI. One outside
+// its dates is an error: a self-signed one takes its place.
+func loadSavedCert(dir string) (*tls.Certificate, error) {
+	path := filepath.Join(dir, tlsOwnFileName)
+	c, err := loadCertFiles(path, path)
+	if err == nil {
+		err = certDates(c.Leaf, time.Now())
+	}
+	if err != nil {
+		return nil, err
+	}
+	return c, nil
+}
+
 // loadCertFiles reads a certificate (chain) and its key from PEM files; both
-// may be the same file.
+// may be the same file. The dates are the caller's to check.
 func loadCertFiles(certFile, keyFile string) (*tls.Certificate, error) {
 	certPEM, err := os.ReadFile(certFile)
 	if err != nil {
@@ -327,10 +345,22 @@ func loadCertFiles(certFile, keyFile string) (*tls.Certificate, error) {
 	if err != nil {
 		return nil, err
 	}
-	return parseCert(certPEM, keyPEM)
+	return readCert(certPEM, keyPEM)
 }
 
+// parseCert is readCert for a certificate that has to be valid now.
 func parseCert(certPEM, keyPEM []byte) (*tls.Certificate, error) {
+	c, err := readCert(certPEM, keyPEM)
+	if err == nil {
+		err = certDates(c.Leaf, time.Now())
+	}
+	if err != nil {
+		return nil, err
+	}
+	return c, nil
+}
+
+func readCert(certPEM, keyPEM []byte) (*tls.Certificate, error) {
 	c, err := tls.X509KeyPair(certPEM, keyPEM)
 	if err != nil {
 		return nil, fmt.Errorf("not a PEM certificate with its own private key: %w", err)
@@ -338,14 +368,17 @@ func parseCert(certPEM, keyPEM []byte) (*tls.Certificate, error) {
 	if k, ok := c.Leaf.PublicKey.(*rsa.PublicKey); ok && k.N.BitLen() < 2048 {
 		return nil, fmt.Errorf("the RSA key has only %d bits; browsers want 2048 or more", k.N.BitLen())
 	}
-	now := time.Now()
-	if now.Before(c.Leaf.NotBefore) {
-		return nil, fmt.Errorf("the certificate is not valid before %s", c.Leaf.NotBefore.Format(time.DateOnly))
-	}
-	if now.After(c.Leaf.NotAfter) {
-		return nil, fmt.Errorf("the certificate expired on %s", c.Leaf.NotAfter.Format(time.DateOnly))
-	}
 	return &c, nil
+}
+
+func certDates(c *x509.Certificate, now time.Time) error {
+	if now.Before(c.NotBefore) {
+		return fmt.Errorf("the certificate is not valid before %s", c.NotBefore.Format(time.DateOnly))
+	}
+	if now.After(c.NotAfter) {
+		return fmt.Errorf("the certificate expired on %s", c.NotAfter.Format(time.DateOnly))
+	}
+	return nil
 }
 
 // certificate is the handshake's source. A self-signed certificate close to

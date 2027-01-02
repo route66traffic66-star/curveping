@@ -86,11 +86,11 @@ volume; it replaces the image's, under the same rules.
 
 ```bash
 sudo mkdir -p /opt/curveping && sudo chown "$USER": /opt/curveping && cd /opt/curveping
-wget https://github.com/route66traffic66-star/curveping/releases/download/v1.1.0/curveping-v1.1.0-linux-amd64.tar.gz
-# On ARM (Raspberry Pi, ARM cloud hosts) use curveping-v1.1.0-linux-arm64.tar.gz instead.
-wget https://github.com/route66traffic66-star/curveping/releases/download/v1.1.0/SHA256SUMS
-sha256sum --ignore-missing -c SHA256SUMS     # expect: curveping-v1.1.0-linux-amd64.tar.gz: OK
-tar --no-same-owner -xzf curveping-v1.1.0-linux-amd64.tar.gz
+wget https://github.com/route66traffic66-star/curveping/releases/download/v1.1.1/curveping-v1.1.1-linux-amd64.tar.gz
+# On ARM (Raspberry Pi, ARM cloud hosts) use curveping-v1.1.1-linux-arm64.tar.gz instead.
+wget https://github.com/route66traffic66-star/curveping/releases/download/v1.1.1/SHA256SUMS
+sha256sum --ignore-missing -c SHA256SUMS     # expect: curveping-v1.1.1-linux-amd64.tar.gz: OK
+tar --no-same-owner -xzf curveping-v1.1.1-linux-amd64.tar.gz
 ./cping --version
 ```
 
@@ -145,14 +145,11 @@ starts probing. The log looks like this:
 new database — seeded a demo target (www.google.com)
 [Demo] probing www.google.com
 curveping X.Y.Z up · 1 targets · targets editable in the web UI · listening on 0.0.0.0:8518 · data in ./data · 93-day retention
-➜  open https://localhost:8518 for the smoke graph
-   the certificate is self-signed, so the browser warns once: that is expected, continue. Its fingerprint (SHA-256):
-   54:49:D4:00:…
+➜  open http://localhost:8518 for the smoke graph
 web login enabled for 1 user(s)
 ```
 
-Open `https://<server>:8518`, continue past the browser's one-time warning
-(see [HTTPS](#https)) and log in. The first round is sent immediately;
+Open `http://<server>:8518` and log in. The first round is sent immediately;
 after that every target is probed on its own schedule
 (see [pace](#pace-and-interval)). Stop with Ctrl-C — pending data is flushed
 before exit.
@@ -279,7 +276,7 @@ There are two kinds of login, and they can be used together:
   other sessions out.
 
 The first web account: with no login configured yet, open curveping **from the
-machine it runs on** (`https://localhost:8518`) and create the first admin
+machine it runs on** (`http://localhost:8518`) and create the first admin
 under **Settings → Accounts**. That bootstrap is accepted only from this
 machine itself — a loopback connection and a local address — never from the
 network, so a fresh install cannot be claimed by whoever finds the port
@@ -487,7 +484,8 @@ curveping serves HTTPS itself, on the same port (8518, or the one `--port` or
   it to the trusted certificates of your devices. It lasts a year and is
   renewed by itself, a month before its end.
 
-An address typed with `http://` is sent on to `https://`, so old bookmarks work.
+With HTTPS on, an address typed with `http://` is sent on to `https://`, so old
+bookmarks work.
 
 **Settings → HTTPS** (admins) changes it at once, without a restart, and is
 remembered:
@@ -508,7 +506,8 @@ shows what is in use:
 ```
 
 The files of `--tls-cert` and `--tls-key` are read at start: restart curveping
-after renewing them.
+after renewing them. With a certificate that has expired curveping still starts and
+says so in the log; browsers warn until you replace it.
 
 With HTTPS on, plain HTTP still answers what machines ask with a token or code
 of their own, or without any: `/api/version` (health checks), `/api/stats`
@@ -654,7 +653,7 @@ stays on plain HTTP; turn [HTTPS](#https) on when it suits you.
 used; delete them.
 
 **From 1.0.x:** `ping.list` and `tcp.list` are no longer read. Either upgrade to
-v1.1.0 first and start it once (it imports the lists into the database), then
+v1.1.1 first and start it once (it imports the lists into the database), then
 upgrade to the latest release; or start the new version with a login and add the
 targets again in the web UI using **the same names** — history is keyed by name,
 so it comes back. The old daily table is dropped (hourly data covers the same span).

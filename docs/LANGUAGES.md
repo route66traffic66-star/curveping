@@ -18,12 +18,12 @@ Targets are managed in the web UI — editable when signed in as an admin; read-
 
 Download it, extract it, run ./cping, then go grab a coffee.
 
-When you're back, open https://localhost:8518 and watch your first puff of network smoke. (The certificate is self-signed, so the browser warns once: continue anyway.)
+When you're back, open http://localhost:8518 and watch your first puff of network smoke.
 
 ## 中文
 
 单一可执行文件（Single Binary），下载即可使用，无需 Docker、无需 Root 权限、无需外部数据库（内置 SQLite，单文件落盘）。监控目标存放在内置 SQLite 中，在 Web 界面里增删改；以管理员账号登录后可写，只读账号仅可查看。
-下载、解压、运行 ./cping，然后去泡杯咖啡吧。回来打开 https://localhost:8518 看看你的第一缕网络烟雾！（证书是自签的，浏览器会警告一次，选择继续访问即可。）
+下载、解压、运行 ./cping，然后去泡杯咖啡吧。回来打开 http://localhost:8518 看看你的第一缕网络烟雾！
 
 -------------------------------------------------------------------------------------------------
 CurvePing 是一款輕量級的網路鏈路品質繪圖工具。
@@ -33,7 +33,7 @@ CurvePing 是一款輕量級的網路鏈路品質繪圖工具。
 無需 Root 權限
 內建 SQLite，單一檔案落盤
 監控目標存放在內建 SQLite 中，在 Web 介面中新增、修改、刪除；以管理員帳號登入後可寫，唯讀帳號僅可查看。
-下載、解壓、執行 ./cping，然後去泡杯咖啡吧。回來打開 https://localhost:8518 看看你的第一縷網路煙霧！（憑證是自簽的，瀏覽器會警告一次，選擇繼續造訪即可。）
+下載、解壓、執行 ./cping，然後去泡杯咖啡吧。回來打開 http://localhost:8518 看看你的第一縷網路煙霧！
 
 
 ## Español
@@ -49,7 +49,7 @@ Los objetivos se gestionan desde la interfaz web, editable al iniciar sesión co
 
 Descárgalo, descomprímelo y ejecuta ./cping. Luego ve a prepararte un café.
 
-Cuando vuelvas, abre https://localhost:8518 y disfruta de tu primera nube de humo de red. (El certificado es autofirmado, así que el navegador avisa una vez: continúa de todos modos.)
+Cuando vuelvas, abre http://localhost:8518 y disfruta de tu primera nube de humo de red.
 
 ## Français
 
@@ -66,7 +66,7 @@ Téléchargez-le, décompressez-le et lancez ./cping.
 
 Allez ensuite vous préparer un café.
 
-À votre retour, ouvrez https://localhost:8518 et admirez votre premier nuage de fumée réseau. (Le certificat est auto-signé, donc le navigateur avertit une fois : continuez malgré tout.)
+À votre retour, ouvrez http://localhost:8518 et admirez votre premier nuage de fumée réseau.
 
 ## Português
 
@@ -83,7 +83,7 @@ Baixe, extraia e execute ./cping.
 
 Depois vá tomar um café.
 
-Quando voltar, abra https://localhost:8518 e veja a sua primeira fumaça da rede. (O certificado é autoassinado, por isso o navegador avisa uma vez: continue mesmo assim.)
+Quando voltar, abra http://localhost:8518 e veja a sua primeira fumaça da rede.
 
 ## Deutsch
 
@@ -100,7 +100,7 @@ Herunterladen, entpacken und ./cping starten.
 
 Dann gönn dir einen Kaffee.
 
-Wenn du zurückkommst, öffne https://localhost:8518 und sieh dir deine erste Netzwerk-Rauchwolke an. (Das Zertifikat ist selbstsigniert, deshalb warnt der Browser einmal: trotzdem fortfahren.)
+Wenn du zurückkommst, öffne http://localhost:8518 und sieh dir deine erste Netzwerk-Rauchwolke an.
 
 ## Русский
 
@@ -117,7 +117,7 @@ CurvePing — лёгкий инструмент для визуализации 
 
 А затем сходите выпить кофе.
 
-Вернувшись, откройте https://localhost:8518 и посмотрите на своё первое «сетевое облако дыма». (Сертификат самоподписанный, поэтому браузер предупредит один раз: всё равно продолжайте.)
+Вернувшись, откройте http://localhost:8518 и посмотрите на своё первое «сетевое облако дыма».
 
 
 ## 日本語
@@ -133,7 +133,7 @@ SQLite 内蔵。ファイル 1 つ、サーバも設定も不要
 
 ダウンロードして展開し、./cping を実行したら、コーヒーでも淹れましょう。
 
-戻って https://localhost:8518 を開けば、最初のネットワークスモークグラフが待っています。（証明書は自己署名なので、ブラウザーが一度警告を出します。そのまま続行してください。）
+戻って http://localhost:8518 を開けば、最初のネットワークスモークグラフが待っています。
 
 ## 한국어
 
@@ -150,7 +150,7 @@ make 불필요. scp로 복사한 뒤 바로 실행.
 
 그리고 커피 한 잔 마시고 돌아오세요.
 
-돌아와 https://localhost:8518 를 열면 첫 번째 네트워크 스모크 그래프를 볼 수 있습니다. (자체 서명 인증서라 브라우저가 한 번 경고합니다. 그대로 계속하십시오.)
+돌아와 http://localhost:8518 를 열면 첫 번째 네트워크 스모크 그래프를 볼 수 있습니다.
 
 
 ## Bahasa Indonesia
@@ -168,7 +168,7 @@ Unduh, ekstrak, lalu jalankan ./cping.
 
 Kemudian nikmati secangkir kopi.
 
-Saat kembali, buka https://localhost:8518 dan lihat asap pertama jaringan Anda. (Sertifikatnya ditandatangani sendiri, jadi browser memperingatkan satu kali: lanjutkan saja.)
+Saat kembali, buka http://localhost:8518 dan lihat asap pertama jaringan Anda.
 
 ## Tiếng Việt
 
@@ -185,7 +185,7 @@ Tải về, giải nén và chạy ./cping.
 
 Sau đó hãy đi pha một tách cà phê.
 
-Khi quay lại, mở https://localhost:8518 để xem làn khói mạng đầu tiên của bạn. (Chứng chỉ là tự ký nên trình duyệt sẽ cảnh báo một lần: cứ tiếp tục.)
+Khi quay lại, mở http://localhost:8518 để xem làn khói mạng đầu tiên của bạn.
 
 ## العربية
 
@@ -202,7 +202,7 @@ CurvePing أداة خفيفة لعرض جودة اتصالات الشبكة.
 
 بعدها اذهب لتحضير فنجان من القهوة.
 
-وعند عودتك، افتح https://localhost:8518 وشاهد أول مخطط دخان للشبكة. (الشهادة موقّعة ذاتيًا، لذا يحذّر المتصفح مرة واحدة: تابع رغم ذلك.)
+وعند عودتك، افتح http://localhost:8518 وشاهد أول مخطط دخان للشبكة.
 
 ## हिन्दी
 
@@ -219,7 +219,7 @@ make की आवश्यकता नहीं। बस scp करें औ
 
 फिर एक कप कॉफ़ी बना लीजिए।
 
-वापस आकर https://localhost:8518 खोलें और अपना पहला नेटवर्क स्मोक ग्राफ़ देखें। (प्रमाणपत्र स्व-हस्ताक्षरित है, इसलिए ब्राउज़र एक बार चेतावनी देगा: फिर भी आगे बढ़ें।)
+वापस आकर http://localhost:8518 खोलें और अपना पहला नेटवर्क स्मोक ग्राफ़ देखें।
 
 ## বাংলা
 
@@ -236,7 +236,7 @@ make প্রয়োজন নেই। শুধু scp করে চাল�
 
 তারপর এক কাপ কফি বানিয়ে আসুন।
 
-ফিরে এসে https://localhost:8518 খুলুন এবং আপনার প্রথম নেটওয়ার্ক স্মোক গ্রাফ দেখুন। (সার্টিফিকেটটি স্ব-স্বাক্ষরিত, তাই ব্রাউজার একবার সতর্ক করবে: তবু এগিয়ে যান।)
+ফিরে এসে http://localhost:8518 খুলুন এবং আপনার প্রথম নেটওয়ার্ক স্মোক গ্রাফ দেখুন।
 
 ## اردو
 
@@ -253,7 +253,7 @@ make کی ضرورت نہیں۔ صرف scp کریں اور چلائیں۔
 
 پھر ایک کپ کافی بنا لیں۔
 
-واپس آ کر https://localhost:8518 کھولیں اور اپنا پہلا نیٹ ورک اسموک گراف دیکھیں۔ (سرٹیفکیٹ خود دستخط شدہ ہے، اس لیے براؤزر ایک بار خبردار کرے گا: پھر بھی آگے بڑھیں۔)
+واپس آ کر http://localhost:8518 کھولیں اور اپنا پہلا نیٹ ورک اسموک گراف دیکھیں۔
 
 ## Türkçe
 
@@ -270,7 +270,7 @@ Hedefler web arayüzünden yönetilir ve yönetici olarak oturum açıldığınd
 
 Sonra gidip bir kahve hazırlayın.
 
-Geri döndüğünüzde https://localhost:8518 adresini açın ve ilk ağ duman grafiğinizi görün. (Sertifika kendinden imzalıdır, bu yüzden tarayıcı bir kez uyarır: yine de devam edin.)
+Geri döndüğünüzde http://localhost:8518 adresini açın ve ilk ağ duman grafiğinizi görün.
 
 ## ไทย
 
@@ -287,4 +287,4 @@ CurvePing เป็นเครื่องมือขนาดเล็กส�
 
 จากนั้นไปชงกาแฟสักแก้ว
 
-เมื่อกลับมา เปิด https://localhost:8518 แล้วดูควันเครือข่ายเส้นแรกของคุณได้เลย (ใบรับรองลงนามเอง เบราว์เซอร์จึงเตือนหนึ่งครั้ง: ไปต่อได้เลย)
+เมื่อกลับมา เปิด http://localhost:8518 แล้วดูควันเครือข่ายเส้นแรกของคุณได้เลย

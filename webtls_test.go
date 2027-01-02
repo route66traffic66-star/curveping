@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -111,5 +112,50 @@ func TestParseCertValidity(t *testing.T) {
 		if !tc.ok && err == nil {
 			t.Errorf("%s: accepted, want rejection", tc.name)
 		}
+	}
+}
+
+// An ended certificate given by --tls-cert must not keep curveping from
+// starting: the probes matter more than the browser's warning.
+func TestEndedCertFilesStillStart(t *testing.T) {
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pem, err := makeSelfSigned(key, nil, time.Now().Add(-400*24*time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	file := filepath.Join(dir, "cert.pem")
+	if err := os.WriteFile(file, pem, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	p, err := planTLS(dir, tlsFlags{cert: file, key: file}, "", func(string) string { return "" })
+	if err != nil {
+		t.Fatalf("refused to start: %v", err)
+	}
+	w, err := openWebTLS(dir, p)
+	if err != nil {
+		t.Fatalf("refused to start: %v", err)
+	}
+	if s := w.status(); s.Mode != tlsOwn || !strings.Contains(s.Problem, "expired on") {
+		t.Errorf("mode %s, problem %q", s.Mode, s.Problem)
+	}
+}
+
+// Behind an HTTPS proxy the session cookie is Secure, named by --trusted-proxy
+// or not.
+func TestCookieSecureBehindAnyProxy(t *testing.T) {
+	req := httptest.NewRequest("POST", "http://example.com/api/login", nil)
+	if claimsTLS(req) {
+		t.Error("plain HTTP taken for HTTPS")
+	}
+	req.Header.Set("X-Forwarded-Proto", "https")
+	if !claimsTLS(req) {
+		t.Error("the cookie would not be Secure")
+	}
+	if viaTLS(req) {
+		t.Error("an unnamed proxy must not pass the gate or the private-key check")
 	}
 }

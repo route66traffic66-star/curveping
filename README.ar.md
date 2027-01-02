@@ -22,13 +22,12 @@
 **الخطوة 1 — نزّله وشغّله** (Linux x86-64، بأمر واحد):
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.1.0/curveping-v1.1.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.1.1/curveping-v1.1.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
-On ARM, use `curveping-v1.1.0-linux-arm64.tar.gz` in place of the amd64 file.
+On ARM, use `curveping-v1.1.1-linux-arm64.tar.gz` in place of the amd64 file.
 
-**الخطوة 2 — افتحه.** اذهب إلى <https://localhost:8518>. الشهادة موقّعة
-ذاتيًا، لذا يحذّر المتصفح مرة واحدة: تابع رغم ذلك. يوجد هدف تجريبي
+**الخطوة 2 — افتحه.** اذهب إلى <http://localhost:8518>. يوجد هدف تجريبي
 (`www.google.com`) جاهز أصلًا، لذا يظهر أول رسم بياني خلال دقيقة. لا يوجد
 تسجيل دخول بعد — أي شخص يصل إلى المنفذ يستطيع المشاهدة، وهذا مناسب
 لتجربة أولى. كما تطبع الطرفية الأسطر الدقيقة للخطوتين التاليتين، فيمكنك
@@ -48,7 +47,7 @@ On ARM, use `curveping-v1.1.0-linux-arm64.tar.gz` in place of the amd64 file.
 للقراءة فقط** لمن يشاهد فقط، وحسابات مشرف لمن يغيّر الأشياء. تُحفظ هذه
 الحسابات في `data/users.json` (بصمات كلمات المرور فقط). وإن لم يوجد
 تسجيل دخول بعد، يمكن إنشاء أول حساب مشرف من الجهاز الذي يعمل عليه
-curveping نفسه (`https://localhost:8518`، **الإعدادات ← الحسابات**) —
+curveping نفسه (`http://localhost:8518`، **الإعدادات ← الحسابات**) —
 أبدًا من الشبكة. نسيت كلمة مرور `passwd=`؟ لا تُحفظ — شغّله مجددًا
 بكلمة جديدة. وكلمة مرور حساب الويب يعيد تعيينها مشرف آخر في
 **الإعدادات ← الحسابات** — أو دون اتصال، مع إيقاف curveping:
@@ -91,8 +90,8 @@ curveping واحد يقيس من مكان واحد. لمراقبة الخدما�
 | عدة مستخدمين | `./cping user=alice,bob passwd=alice-pw,bob-pw` |
 | أحرّر الأهداف والحسابات | سجّل الدخول كمشرف في واجهة الويب |
 | أحتفظ بـ 30 يومًا من السجل (الافتراضي والأقصى 93) | `./cping --days=30 user=admin passwd=change-me` |
+| أفعّل HTTPS بشهادة موقّعة ذاتيًا | `./cping --tls user=admin passwd=change-me` أو **الإعدادات ← HTTPS** |
 | أستخدم شهادة HTTPS خاصة بي | `./cping --tls-cert=fullchain.pem --tls-key=key.pem user=admin passwd=change-me` أو **الإعدادات ← HTTPS** |
-| أستخدم HTTP بدل HTTPS | `./cping --http` |
 | أستمع على 127.0.0.1 فقط، عبر HTTP (خلف وكيل) | `./cping --localhost` |
 | أشغّله في الخلفية | `nohup ./cping user=admin passwd=change-me >> curveping.log 2>&1 &` |
 | أتحقق من إعداد قبل (إعادة) التشغيل: الخيارات، تسجيل الدخول، البيانات، المنفذ، الإضافات | `./cping --check user=admin passwd=change-me` |
