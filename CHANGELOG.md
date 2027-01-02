@@ -2,6 +2,17 @@
 
 All notable changes to curveping are documented here.
 
+## Unreleased
+
+- The README, the introductions, the guide and `--help` name the address a new
+  installation opens at, `http://localhost:8518`. They said `https://`, which
+  does not answer while HTTPS is off.
+- The session cookie is marked `Secure` again behind an HTTPS proxy that is not
+  named with `--trusted-proxy`, as it was in 1.0.1.
+- An expired certificate given with `--tls-cert` no longer keeps curveping from
+  starting. It is served, with a warning in the log and under
+  **Settings → HTTPS**.
+
 ## 1.1.0 - 2027-01-02
 
 - HTTPS built in, on the same port, **off by default**. Turn it on under
