@@ -135,7 +135,7 @@ Arguments can come in any order; the default port is 8518 (`--port=N` or
 security summary (where it listens, login, editing, Zabbix, plugins); anything exposed
 is marked `!`.
 
-**HTTPS:** a new installation serves HTTPS with a self-signed certificate that it renews itself. One upgraded from 1.0.0 stays on `http://` until you turn HTTPS on under **Settings → HTTPS** — see [the guide](docs/GUIDE.md#https).
+**HTTPS:** a new installation serves HTTPS with a self-signed certificate that it renews itself. One upgraded from 1.0.1 or earlier stays on `http://` until you turn HTTPS on under **Settings → HTTPS** — see [the guide](docs/GUIDE.md#https).
 
 **Compare:** the **COMPARE** menu under the chart overlays the previous period, yesterday or last week as a dashed median line.
 

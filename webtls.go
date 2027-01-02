@@ -92,9 +92,10 @@ type savedTLS struct {
 }
 
 // planTLS decides how the web UI is served. Flags win over the environment,
-// both over the saved choice. --localhost means a proxy on this machine does
-// HTTPS, so the port stays plain HTTP unless a flag says otherwise.
-func planTLS(dir string, f tlsFlags, localOnly bool, getenv func(string) string) (tlsPlan, error) {
+// both over the saved choice. local is the option that keeps the port on this
+// machine, --localhost or a loopback --listen, "" for none: then a proxy here
+// does HTTPS, so the port stays plain HTTP unless a flag says otherwise.
+func planTLS(dir string, f tlsFlags, local string, getenv func(string) string) (tlsPlan, error) {
 	named := [3]string{"--tls-cert", "--tls", "--http"}
 	if f == (tlsFlags{}) {
 		f = tlsFlags{http: getenv("CURVEPING_HTTP") == "1", tls: getenv("CURVEPING_TLS") == "1",
@@ -126,8 +127,8 @@ func planTLS(dir string, f tlsFlags, localOnly bool, getenv func(string) string)
 		p.mode, p.lock = tlsSelf, named[1]
 	case f.http:
 		p.mode, p.lock = tlsOff, named[2]
-	case localOnly:
-		p.mode, p.lock = tlsOff, "--localhost"
+	case local != "":
+		p.mode, p.lock = tlsOff, local
 	}
 	return p, nil
 }

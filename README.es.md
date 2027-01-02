@@ -112,7 +112,7 @@ inicio de sesión, edición, Zabbix, plugins); todo lo expuesto se marca
 con `!`.
 
 **HTTPS:** una instalación nueva sirve HTTPS con un certificado autofirmado
-que se renueva solo. Una actualizada desde 1.0.0 sigue en `http://` hasta
+que se renueva solo. Una actualizada desde 1.0.1 o anterior sigue en `http://` hasta
 que actives HTTPS en **Ajustes → HTTPS**; consulta
 [la guía](docs/GUIDE.md#https).
 

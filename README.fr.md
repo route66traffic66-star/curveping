@@ -114,7 +114,7 @@ exposé est marqué `!`.
 
 **HTTPS :** une nouvelle installation sert la page en HTTPS avec un
 certificat auto-signé qui se renouvelle tout seul. Une installation mise à
-jour depuis 1.0.0 reste en `http://` jusqu'à ce que vous activiez HTTPS dans
+jour depuis 1.0.1 ou une version antérieure reste en `http://` jusqu'à ce que vous activiez HTTPS dans
 **Réglages → HTTPS** — voir [le guide](docs/GUIDE.md#https).
 
 **Comparaison :** le menu **COMPARE** sous le graphique superpose la

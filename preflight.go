@@ -99,7 +99,13 @@ func prepare(f startFlags, args []string, getenv func(string) string) (setup, []
 		s.localOnly = local
 	}
 	s.cfg.LocalOnly = s.localOnly
-	if s.tls, err = planTLS(s.cfg.DataDir, f.tls, s.localOnly, getenv); err != nil {
+	local := ""
+	if f.localOnly {
+		local = "--localhost"
+	} else if s.localOnly {
+		local = "--listen"
+	}
+	if s.tls, err = planTLS(s.cfg.DataDir, f.tls, local, getenv); err != nil {
 		problems = append(problems, err)
 		s.tls = tlsPlan{} // nothing to report on
 	}

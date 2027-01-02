@@ -3755,7 +3755,7 @@ function renderHTTPS() {
     kv(T('hsFp'), https.cert.fingerprint);
   }
   if (https.problem) kv(T('regProblem'), https.problem, 'err');
-  $('hsHint').textContent = [mode === 'self' ? T('hsHintSelf') : mode === 'off' && https.locked_by !== '--localhost' ? T('hsHintOff') : '',
+  $('hsHint').textContent = [mode === 'self' ? T('hsHintSelf') : mode === 'off' && !['--localhost', '--listen'].includes(https.locked_by) ? T('hsHintOff') : '',
     https.locked_by ? T('hsLocked', https.locked_by) : ''].filter(Boolean).join(' ');
   $('hsGet').hidden = !https.cert;
   $('hsForm').hidden = !mode || !info.editable || !!https.locked_by;

@@ -245,7 +245,7 @@ Use another port, or listen on one interface only:
 ```
 
 `--listen` takes a host, a `host:port` or a bare `:port`; a loopback address
-(`127.0.0.1`, `::1`, `localhost`) counts as `--localhost`.
+(`127.0.0.1`, `::1`, `localhost`) counts as `--localhost`, plain HTTP included.
 
 `--allow-host` names the address the proxy serves; it is needed only without a
 login.
@@ -475,7 +475,8 @@ If you are not using a reverse proxy, open the port:
 
 ## HTTPS
 
-curveping serves HTTPS itself, on the same port 8518.
+curveping serves HTTPS itself, on the same port (8518, or the one `--port` or
+`--listen` names).
 
 - **A new installation** starts on HTTPS with a self-signed certificate. No
   authority vouches for such a certificate, so each browser warns once: continue
@@ -519,9 +520,9 @@ Cannot get in any more? Start once with `--http`.
 
 ## Behind a reverse proxy
 
-Run curveping with `--localhost` and let the proxy provide TLS. curveping then
-listens on this machine only and speaks plain HTTP, whatever **Settings → HTTPS**
-says. For a proxy on another machine or in another container, use `--http`
+Run curveping with `--localhost` (or `--listen=127.0.0.1:PORT`) and let the proxy
+provide TLS. curveping then listens on this machine only and speaks plain HTTP,
+whatever **Settings → HTTPS** says. For a proxy on another machine or in another container, use `--http`
 instead, or have the proxy send `X-Forwarded-Proto: https`; otherwise curveping
 sends the browser on to `https://` again and again. Tell curveping the
 name the proxy serves with `--allow-host`:

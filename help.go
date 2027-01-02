@@ -94,7 +94,8 @@ FLAGS
   --localhost     listen on 127.0.0.1:8518 instead of all interfaces (0.0.0.0:8518)
   --listen=ADDR   listen on ADDR: a host, host:port or :port, such as
                   --listen=192.168.1.10:9000 (default 0.0.0.0:8518). A
-                  loopback address counts as --localhost
+                  loopback address counts as --localhost: plain HTTP,
+                  for a proxy in front
   --port=N        listen on port N instead of 8518
   --http          plain HTTP only (also CURVEPING_HTTP=1)
   --tls           HTTPS with a self-signed certificate, kept in ./data and

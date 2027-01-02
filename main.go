@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -292,7 +293,7 @@ func logStartup(cfg *Config, st setup, run *Runner, users map[string]string, clu
 	for _, l := range securitySummary(st, probesLoaded) {
 		log.Printf("  %s", l)
 	}
-	log.Printf("➜  open %s://localhost%s for the smoke graph", cfg.TLS.scheme(), portOf(cfg.Listen))
+	log.Printf("➜  open %s://%s for the smoke graph", cfg.TLS.scheme(), openAt(cfg.Listen))
 	if s := cfg.TLS.status(); s.Mode == tlsSelf {
 		log.Printf("   the certificate is self-signed, so the browser warns once: that is expected, continue. Its fingerprint (SHA-256):")
 		log.Printf("   %s", s.Cert.Fingerprint)
@@ -454,6 +455,16 @@ func portOf(listen string) string {
 		}
 	}
 	return ":8518"
+}
+
+// openAt is the host and port to open the page at on this machine. localhost
+// does not answer when --listen names one interface; then it is that address.
+func openAt(listen string) string {
+	host, port, err := net.SplitHostPort(listen)
+	if ip := net.ParseIP(host); err != nil || isLoopbackHost(host) || ip != nil && ip.IsUnspecified() {
+		return "localhost" + portOf(listen)
+	}
+	return net.JoinHostPort(host, port)
 }
 
 // printNextSteps spoon-feeds the exact command line for whatever this start
