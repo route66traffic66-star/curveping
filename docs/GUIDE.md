@@ -77,7 +77,7 @@ volume; it replaces the image's, under the same rules.
 - For PING targets: permission to send ICMP (see [below](#allow-icmp-ping-without-root)).
   TCP targets need no special permission.
 - TCP port 8518 reachable from your browser — or `--localhost` plus a reverse proxy.
-  The port is fixed at 8518.
+  8518 is the default; `--port` or `--listen` changes it.
 - Nothing else for the built-in types: no database server, no web server.
   The bundled DNS, SMTP and SSH plugins are scripts and need Python 3.6+ (3.15 recommended), Ruby 2.5+ (4.0 recommended) and Bash 5.0+ (5.3 recommended, with GNU coreutils);
   without them those three types are simply not offered.
@@ -86,10 +86,11 @@ volume; it replaces the image's, under the same rules.
 
 ```bash
 sudo mkdir -p /opt/curveping && sudo chown "$USER": /opt/curveping && cd /opt/curveping
-wget https://github.com/route66traffic66-star/curveping/releases/download/v1.0.0/curveping-v1.0.0-linux-amd64.tar.gz
-wget https://github.com/route66traffic66-star/curveping/releases/download/v1.0.0/SHA256SUMS
-sha256sum --ignore-missing -c SHA256SUMS     # expect: curveping-v1.0.0-linux-amd64.tar.gz: OK
-tar --no-same-owner -xzf curveping-v1.0.0-linux-amd64.tar.gz
+wget https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz
+# On ARM (Raspberry Pi, ARM cloud hosts) use curveping-v1.0.1-linux-arm64.tar.gz instead.
+wget https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/SHA256SUMS
+sha256sum --ignore-missing -c SHA256SUMS     # expect: curveping-v1.0.1-linux-amd64.tar.gz: OK
+tar --no-same-owner -xzf curveping-v1.0.1-linux-amd64.tar.gz
 ./cping --version
 ```
 
@@ -236,6 +237,16 @@ Listen on `127.0.0.1:8518` only, over plain HTTP, when a reverse proxy in front 
 ./cping --localhost --allow-host=curveping.example.com
 ```
 
+Use another port, or listen on one interface only:
+
+```bash
+./cping --port=9000
+./cping --listen=192.168.1.10:9000
+```
+
+`--listen` takes a host, a `host:port` or a bare `:port`; a loopback address
+(`127.0.0.1`, `::1`, `localhost`) counts as `--localhost`.
+
 `--allow-host` names the address the proxy serves; it is needed only without a
 login.
 
@@ -245,7 +256,7 @@ Print the version:
 ./cping --version
 ```
 
-Arguments can come in any order, and the port is always 8518. Quote passwords
+Arguments can come in any order, and the default port is 8518. Quote passwords
 that contain shell characters: `passwd='p@ss;word'`.
 
 Anything on the command line — including the password — is visible to other
@@ -358,8 +369,6 @@ read-only view an **⇩ targets** button in the header still exports.
   that target back with its history, exactly as re-adding it by hand does, and the
   preview says so. Import needs an admin account (or `--localhost` with no
   login) and is refused from another site.
-- The file format is shared with [pingping](https://github.com/route66traffic66-star/pingping),
-  so lists move between the two in both directions.
 
 ```json
 {
@@ -677,22 +686,20 @@ git clone https://github.com/route66traffic66-star/curveping.git && cd curveping
 CGO_ENABLED=1 go build -trimpath -ldflags "-s -w" -o curveping .
 ```
 
-Only linux/amd64 is released: cgo rules out cross-compiling the other platforms
-from the release runner. A local build links glibc dynamically; the release
-tarball is linked statically.
+linux/amd64 and linux/arm64 tarballs are released, each built natively on
+its own runner because cgo rules out cross-compiling. A local build links
+glibc dynamically; the release tarballs are linked statically.
 
 ## Design notes
 
 
-curveping is a minimalist smokeping-like network oscilloscope with SQLite storage:
+curveping is a minimalist network oscilloscope with SQLite storage:
 raw rounds are held hot for 2 days, then rolled up hourly and kept for 93 days
 (`--days` to shorten; 93 is the maximum). Burst detection (z-score) writes its verdict alongside each
 round, so the ◆ marks on the chart come straight from the store. Built-in Web UI
 with native auth — admin and read-only accounts — and HTTPS, no Nginx, no Caddy, no
 external database. Targets are rows in the same SQLite file; there is no config file.
 
-Sibling project: [pingping](https://github.com/route66traffic66-star/pingping) — the same
-oscilloscope without cgo.
 
 ## Zabbix (optional)
 

@@ -4,7 +4,7 @@
 
 <div dir="rtl">
 
-> ### أداة لقياس زمن استجابة الشبكة على غرار SmokePing.
+> ### أداة لقياس زمن استجابة الشبكة .
 > **حزمة واحدة، SQLite مدمج، واجهة ويب — نزّلها وفكّها وشغّلها.**
 >
 > *🚫 لا Perl. لا RRDtool. لا خادم ويب. لا ملفات إعدادات.*
@@ -15,15 +15,17 @@
 
 <br>
 
-<a href="https://route66traffic66-star.github.io/curveping/"><img alt="curveping — a SmokePing-like network latency tool. One binary, embedded SQLite, Web UI." src="docs/images/curveping-dashboard.png" width="1376"></a>
+<a href="https://route66traffic66-star.github.io/curveping/"><img alt="curveping — a network latency tool. One binary, embedded SQLite, Web UI." src="docs/images/curveping-dashboard.png" width="1376"></a>
 
 ## البدء السريع
 
 **الخطوة 1 — نزّله وشغّله** (Linux x86-64، بأمر واحد):
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.0/curveping-v1.0.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
+
+On ARM, use `curveping-v1.0.1-linux-arm64.tar.gz` in place of the amd64 file.
 
 **الخطوة 2 — افتحه.** اذهب إلى <https://localhost:8518>. الشهادة موقّعة
 ذاتيًا، لذا يحذّر المتصفح مرة واحدة: تابع رغم ذلك. يوجد هدف تجريبي
@@ -97,7 +99,7 @@ curveping واحد يقيس من مكان واحد. لمراقبة الخدما�
 | أنشئ رمز Zabbix (وضع الملف 600، لا يُطبع أبدًا) | `./cping --gen-token=zabbix.token` |
 | أعرض كل الأوامر | `./cping --help` |
 
-يمكن أن تأتي الوسائط بأي ترتيب؛ والمنفذ دائمًا 8518. كل تشغيل يسجّل
+يمكن أن تأتي الوسائط بأي ترتيب؛ والمنفذ الافتراضي 8518 (`--port=N` أو `--listen=host:port` يغيّره). كل تشغيل يسجّل
 ملخص أمان قصيرًا (أين يستمع، تسجيل الدخول، التحرير، Zabbix،
 الإضافات)؛ وأي شيء مكشوف يُعلَّم بـ `!`.
 
@@ -109,7 +111,7 @@ curveping واحد يقيس من مكان واحد. لمراقبة الخدما�
 السابقة أو أمس أو الأسبوع الماضي كخط وسيط متقطع.
 
 **تصدير / استيراد الأهداف:** ✎ targets ← ⇩ export / ⇧ import… ينقل
-قائمة أهداف كملف JSON، مشترك مع pingping — انظر
+قائمة أهداف كملف JSON — انظر
 [الدليل](docs/GUIDE.md#export-and-import) و
 [مواصفة الصيغة](docs/targets-format.md).
 
@@ -137,10 +139,6 @@ curveping واحد يقيس من مكان واحد. لمراقبة الخدما�
 
 ---
 
-رابط صديق: [SmokePing](https://github.com/oetiker/SmokePing) ·
-مشروع شقيق: [pingping](https://github.com/route66traffic66-star/pingping) (راسم الاهتزاز نفسه دون cgo) ·
-[⭐ Star](https://github.com/route66traffic66-star/curveping) ·
-[GitHub Sponsors](https://github.com/sponsors/route66traffic66-star)
 
 الترخيص: Apache 2.0
 

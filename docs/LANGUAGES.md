@@ -9,7 +9,6 @@
 
 CurvePing is a lightweight network latency and link quality visualization tool.
 
-It may not be as powerful or feature-rich as Smokeping, but it's ridiculously lightweight.
 
 Single binary
 No Docker
@@ -23,13 +22,11 @@ When you're back, open https://localhost:8518 and watch your first puff of netwo
 
 ## 中文
 
-CurvePing 是一款轻量级的网络链路质量绘图工具。它或许没有 Smokeping 那么强大、成熟，但它足够轻巧。
 单一可执行文件（Single Binary），下载即可使用，无需 Docker、无需 Root 权限、无需外部数据库（内置 SQLite，单文件落盘）。监控目标存放在内置 SQLite 中，在 Web 界面里增删改；以管理员账号登录后可写，只读账号仅可查看。
 下载、解压、运行 ./cping，然后去泡杯咖啡吧。回来打开 https://localhost:8518 看看你的第一缕网络烟雾！（证书是自签的，浏览器会警告一次，选择继续访问即可。）
 
 -------------------------------------------------------------------------------------------------
 CurvePing 是一款輕量級的網路鏈路品質繪圖工具。
-它或許沒有 Smokeping 那麼強大、成熟，但它足夠輕巧。
 
 單一執行檔（Single Binary），下載即可使用
 無需 Docker
@@ -43,7 +40,6 @@ CurvePing 是一款輕量級的網路鏈路品質繪圖工具。
 
 CurvePing es una herramienta ligera para visualizar la calidad de enlaces de red.
 
-Puede que no sea tan potente ni tan completa como Smokeping, pero es extremadamente ligera.
 
 Un único ejecutable
 Sin Docker
@@ -59,7 +55,6 @@ Cuando vuelvas, abre https://localhost:8518 y disfruta de tu primera nube de hum
 
 CurvePing est un outil léger de visualisation de la qualité des liaisons réseau.
 
-Il n'est peut-être pas aussi puissant ni aussi complet que Smokeping, mais il est incroyablement léger.
 
 Un seul exécutable
 Aucun Docker
@@ -77,7 +72,6 @@ Allez ensuite vous préparer un café.
 
 CurvePing é uma ferramenta leve para visualizar a qualidade das ligações de rede.
 
-Talvez não seja tão poderoso quanto o Smokeping, mas é extremamente leve.
 
 Binário único
 Sem Docker
@@ -95,7 +89,6 @@ Quando voltar, abra https://localhost:8518 e veja a sua primeira fumaça da rede
 
 CurvePing ist ein leichtgewichtiges Werkzeug zur Visualisierung der Netzwerkqualität.
 
-Es ist vielleicht nicht so leistungsfähig wie Smokeping, dafür aber extrem schlank.
 
 Eine einzige ausführbare Datei
 Kein Docker
@@ -113,7 +106,6 @@ Wenn du zurückkommst, öffne https://localhost:8518 und sieh dir deine erste Ne
 
 CurvePing — лёгкий инструмент для визуализации качества сетевых соединений.
 
-Возможно, он не такой мощный, как Smokeping, но зато невероятно лёгкий.
 
 Один исполняемый файл
 Без Docker
@@ -132,7 +124,6 @@ CurvePing — лёгкий инструмент для визуализации 
 
 CurvePing は、軽量なネットワーク品質可視化ツールです。
 
-Smokeping ほど高機能ではありませんが、その代わり驚くほど軽量です。
 
 単一バイナリ
 Docker 不要
@@ -148,7 +139,6 @@ SQLite 内蔵。ファイル 1 つ、サーバも設定も不要
 
 CurvePing은 가벼운 네트워크 품질 시각화 도구입니다.
 
-Smokeping만큼 강력하지는 않지만, 놀라울 정도로 가볍습니다.
 
 단일 실행 파일
 Docker 불필요
@@ -167,7 +157,6 @@ make 불필요. scp로 복사한 뒤 바로 실행.
 
 CurvePing adalah alat ringan untuk memvisualisasikan kualitas koneksi jaringan.
 
-Mungkin tidak sekuat Smokeping, tetapi sangat ringan.
 
 Satu berkas biner
 Tanpa Docker
@@ -185,7 +174,6 @@ Saat kembali, buka https://localhost:8518 dan lihat asap pertama jaringan Anda. 
 
 CurvePing là công cụ nhẹ để trực quan hóa chất lượng kết nối mạng.
 
-Có thể nó không mạnh bằng Smokeping, nhưng cực kỳ gọn nhẹ.
 
 Một tệp thực thi duy nhất
 Không cần Docker
@@ -203,7 +191,6 @@ Khi quay lại, mở https://localhost:8518 để xem làn khói mạng đầu t
 
 CurvePing أداة خفيفة لعرض جودة اتصالات الشبكة.
 
-قد لا تكون بنفس قوة Smokeping، لكنها خفيفة للغاية.
 
 ملف تنفيذي واحد
 لا حاجة إلى Docker
@@ -221,7 +208,6 @@ CurvePing أداة خفيفة لعرض جودة اتصالات الشبكة.
 
 CurvePing एक हल्का नेटवर्क लिंक गुणवत्ता विज़ुअलाइज़ेशन टूल है।
 
-यह Smokeping जितना शक्तिशाली नहीं हो सकता, लेकिन बेहद हल्का है।
 
 एकल बाइनरी
 Docker की आवश्यकता नहीं
@@ -239,7 +225,6 @@ make की आवश्यकता नहीं। बस scp करें औ
 
 CurvePing একটি হালকা নেটওয়ার্ক সংযোগের মান প্রদর্শনের টুল।
 
-এটি Smokeping-এর মতো শক্তিশালী নাও হতে পারে, তবে অত্যন্ত হালকা।
 
 একটি মাত্র বাইনারি
 Docker প্রয়োজন নেই
@@ -257,7 +242,6 @@ make প্রয়োজন নেই। শুধু scp করে চাল�
 
 CurvePing نیٹ ورک لنک کے معیار کو دکھانے والا ایک ہلکا پھلکا ٹول ہے۔
 
-یہ شاید Smokeping جتنا طاقتور نہ ہو، لیکن انتہائی ہلکا ہے۔
 
 ایک واحد بائنری
 Docker کی ضرورت نہیں
@@ -275,7 +259,6 @@ make کی ضرورت نہیں۔ صرف scp کریں اور چلائیں۔
 
 CurvePing, ağ bağlantısı kalitesini görselleştiren hafif bir araçtır.
 
-Smokeping kadar güçlü olmayabilir, ancak son derece hafiftir.
 
 Tek çalıştırılabilir dosya
 Docker gerekmez
@@ -293,7 +276,6 @@ Geri döndüğünüzde https://localhost:8518 adresini açın ve ilk ağ duman g
 
 CurvePing เป็นเครื่องมือขนาดเล็กสำหรับแสดงภาพคุณภาพของลิงก์เครือข่าย
 
-อาจจะไม่ได้ทรงพลังหรือมีฟีเจอร์ครบถ้วนเทียบเท่า Smokeping แต่มีจุดเด่นคือความเบาและใช้งานง่ายอย่างมาก
 
 ไฟล์ไบนารีเดียว (Single Binary)
 ไม่ต้องใช้ Docker

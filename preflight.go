@@ -29,6 +29,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -51,6 +52,9 @@ type setup struct {
 type startFlags struct {
 	days                     int
 	localOnly, zabbix, probe bool
+	listen                   string // --listen: host, host:port or :port ("" = default)
+	port                     int    // --port (default 8518)
+	portSaid                 bool   // --port was given, so it can conflict with --listen
 	// probeDefaulted: probers are on only because that is the default, the
 	// user did not ask for them. --public-only then turns them off quietly
 	// instead of refusing to start; an explicit --probes is refused.
@@ -85,11 +89,17 @@ func prepare(f startFlags, args []string, getenv func(string) string) (setup, []
 	}
 	s.users, s.cliPasswd = users, cliPasswd
 
-	if f.localOnly {
-		s.cfg.Listen = "127.0.0.1" + portOf(s.cfg.Listen)
+	if addr, local, err := resolveListen(f); err != nil {
+		problems = append(problems, err)
+		if f.localOnly {
+			s.cfg.Listen = "127.0.0.1" + portOf(s.cfg.Listen)
+		}
+	} else {
+		s.cfg.Listen = addr
+		s.localOnly = local
 	}
-	s.cfg.LocalOnly = f.localOnly
-	if s.tls, err = planTLS(s.cfg.DataDir, f.tls, f.localOnly, getenv); err != nil {
+	s.cfg.LocalOnly = s.localOnly
+	if s.tls, err = planTLS(s.cfg.DataDir, f.tls, s.localOnly, getenv); err != nil {
 		problems = append(problems, err)
 		s.tls = tlsPlan{} // nothing to report on
 	}
@@ -474,7 +484,7 @@ func genToken(w io.Writer, path string) error {
 	return nil
 }
 
-// minPasswordLen is the shortest password not flagged as weak: pingping's rule.
+// minPasswordLen is the shortest password not flagged as weak: the minimum length.
 const minPasswordLen = 8
 
 // weakPasswords counts the passwords shorter than minPasswordLen. A short one is
@@ -491,3 +501,113 @@ func weakPasswords(users map[string]string) int {
 
 // runningAsRoot is a variable so tests can pretend.
 var runningAsRoot = func() bool { return os.Geteuid() == 0 }
+
+// resolveListen turns --localhost, --listen and --port into the address to
+// bind and whether only this machine can reach it. The default is unchanged:
+// every interface on port 8518. A loopback --listen (127.0.0.1, ::1,
+// localhost) counts as local-only, exactly like --localhost, so editing
+// without a login and the security summary follow the address actually
+// bound. Ambiguous or conflicting forms are refused with the correction,
+// never silently reinterpreted.
+func resolveListen(f startFlags) (addr string, localOnly bool, err error) {
+	host, port := "0.0.0.0", 8518
+	if f.localOnly {
+		host = "127.0.0.1"
+	}
+	if f.portSaid {
+		if f.port < 1 || f.port > 65535 {
+			return "", false, fmt.Errorf("--port must be 1-65535 (got %d); for example --port=9000", f.port)
+		}
+		port = f.port
+	}
+	if f.listen != "" {
+		h, p, hasPort, err := parseListen(f.listen)
+		if err != nil {
+			return "", false, err
+		}
+		if hasPort {
+			if f.portSaid && p != f.port {
+				return "", false, fmt.Errorf("--listen=%s and --port=%d disagree on the port; give only one of them", f.listen, f.port)
+			}
+			port = p
+		}
+		if f.localOnly && !isLoopbackHost(h) {
+			return "", false, fmt.Errorf("--localhost and --listen=%s disagree; drop --localhost to listen on %s, or drop --listen to stay on 127.0.0.1", f.listen, h)
+		}
+		host = h
+	}
+	return net.JoinHostPort(host, strconv.Itoa(port)), isLoopbackHost(host), nil
+}
+
+// parseListen reads one --listen value: a host (IP address or name), a
+// host:port, a bare :port (every interface), or a bracketed IPv6 address
+// with or without a port.
+func parseListen(raw string) (host string, port int, hasPort bool, err error) {
+	v := strings.TrimSpace(raw)
+	bad := func(why string) (string, int, bool, error) {
+		return "", 0, false, fmt.Errorf("--listen=%s: %s; use a host, host:port or :port, for example --listen=127.0.0.1:9000", raw, why)
+	}
+	if v == "" {
+		return bad("the address is empty")
+	}
+	if strings.Contains(v, "://") {
+		return bad("that is a URL, not a listen address (drop the scheme)")
+	}
+	if strings.ContainsAny(v, "/ \t") {
+		return bad("that is not a host or host:port")
+	}
+	if h, p, splitErr := net.SplitHostPort(v); splitErr == nil {
+		if p == "" {
+			return bad("the port is missing")
+		}
+		n, convErr := strconv.Atoi(p)
+		if convErr != nil || n < 1 || n > 65535 {
+			return bad(fmt.Sprintf("port %q is not 1-65535", p))
+		}
+		host, port, hasPort = h, n, true
+	} else if strings.HasPrefix(v, "[") && strings.HasSuffix(v, "]") {
+		host = v[1 : len(v)-1]
+	} else if net.ParseIP(v) != nil {
+		host = v
+	} else if strings.Contains(v, ":") {
+		return bad("that is not a valid host:port (an IPv6 address needs brackets, such as [::1]:9000)")
+	} else {
+		host = v
+	}
+	if host == "" {
+		host = "0.0.0.0" // :9000 — every interface, the given port
+	}
+	if net.ParseIP(host) == nil && (numericButNotIP(host) || !validHostname(host)) {
+		return bad(fmt.Sprintf("%q is not an IP address or host name", host))
+	}
+	return host, port, hasPort, nil
+}
+
+// isLoopbackHost reports whether binding host keeps curveping reachable from
+// this machine only.
+func isLoopbackHost(host string) bool {
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
+
+// validHostname is the plain DNS shape: labels of letters, digits and inner
+// hyphens, dot-separated.
+func validHostname(h string) bool {
+	if len(h) == 0 || len(h) > 253 {
+		return false
+	}
+	for _, label := range strings.Split(h, ".") {
+		if len(label) == 0 || len(label) > 63 || label[0] == '-' || label[len(label)-1] == '-' {
+			return false
+		}
+		for _, r := range label {
+			if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '-') {
+				return false
+			}
+		}
+	}
+	return true
+}

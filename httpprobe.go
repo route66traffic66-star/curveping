@@ -10,8 +10,6 @@ package main
 // This file is also the reference for writing a prober in Go: it registers itself
 // with the registry like any other and declares its options, so the editor form,
 // validation, storage and the targets file all follow with no other change. The
-// same code is built into pingping and vrf-ping, so one set of tests describes all
-// three.
 
 import (
 	"context"

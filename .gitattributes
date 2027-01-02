@@ -1,0 +1,3 @@
+# The web UI is embedded in the Go binary as static assets; keep language
+# statistics on the Go source that makes up the product.
+static/** linguist-detectable=false

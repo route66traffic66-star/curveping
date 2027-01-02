@@ -8,7 +8,7 @@ import (
 
 // helpText is written so that someone who never opens the README can copy a line
 // and have curveping running correctly. Keep every command runnable as printed.
-const helpText = `curveping {{VERSION}} — SmokePing-style latency and packet-loss graphs.
+const helpText = `curveping {{VERSION}} — latency and packet-loss graphs.
 One package: the cping binary, a built-in database and web UI, and the
 five official probe plugins in ./probes (DNS, LDAP, SMTP, SSH, traceroute),
 loaded by default. No config file.
@@ -60,6 +60,10 @@ EXAMPLES
   and HTTPS (plain HTTP on that port, whatever Settings, HTTPS says):
     ./cping --localhost
 
+  Use another port, or listen on one interface only:
+    ./cping --port=9000
+    ./cping --listen=192.168.1.10:9000
+
   Serve HTTPS with your own certificate instead of the self-signed one:
     ./cping --tls-cert=fullchain.pem --tls-key=key.pem user=admin passwd=change-me
 
@@ -88,6 +92,10 @@ FLAGS
                   set a web account's password offline (stop curveping
                   first; run from the install directory)
   --localhost     listen on 127.0.0.1:8518 instead of all interfaces (0.0.0.0:8518)
+  --listen=ADDR   listen on ADDR: a host, host:port or :port, such as
+                  --listen=192.168.1.10:9000 (default 0.0.0.0:8518). A
+                  loopback address counts as --localhost
+  --port=N        listen on port N instead of 8518
   --http          plain HTTP only (also CURVEPING_HTTP=1)
   --tls           HTTPS with a self-signed certificate, kept in ./data and
                   renewed by itself (also CURVEPING_TLS=1). A new installation
@@ -125,11 +133,12 @@ FLAGS
   --check         check flags, login, tokens, data directory, database, port and
                   plugins; print a report and exit without starting anything
   --gen-token=F   write a new random token to file F (owner-only, never printed)
-  check / gen-token F   the pingping spellings of --check / --gen-token=F; both work
+  check / gen-token F   the short spellings of --check / --gen-token=F; both work
   user=  passwd=  turn on the login page (comma-separated lists)
   passwd-file=F   read the passwords from file F instead, one per line
 
-  Flags and user=/passwd= can be given in any order. The port is always 8518.
+  Flags and user=/passwd= can be given in any order. The default port is 8518;
+  --port or --listen changes it.
 
   passwd= on the command line is readable by every account on this machine
   (ps) and stays in shell history. To keep it private, put it in the

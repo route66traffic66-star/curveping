@@ -2,7 +2,7 @@
 
 <p align="center">🌐 <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="README.es.md">Español</a> · <a href="README.ar.md">العربية</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a></p>
 
-<p align="center"><strong>一个包解压即跑，画出 SmokePing 式的延迟和丢包图。</strong><br>
+<p align="center"><strong>一个包解压即跑，画出延迟和丢包图。</strong><br>
 解压，运行，打开浏览器即可。不用 Perl，不用 RRDtool，不用 Web 服务器，不用配置文件。</p>
 
 <p align="center"><a href="https://route66traffic66-star.github.io/curveping/"><strong>▶ 在线演示</strong></a> · <a href="#快速开始">快速开始</a> · <a href="docs/GUIDE.md">指南</a> · <a href="docs/CLUSTER.md">集群</a></p>
@@ -19,14 +19,14 @@
 - **一个包解压即跑，一个文件存数据。** 历史保存在内嵌的 SQLite 文件里，最长 93 天，时间范围 5 分钟到 90 天，还有检索窗可查任意过去一周，不用另装或另备份。
 - **一页对比多个地点。** 在几个地方运行 curveping 组成[集群](docs/CLUSTER.md)，同一个目标从各地测到的结果并排显示。
 
-| | curveping | SmokePing | Uptime Kuma | gping |
-|---|---|---|---|---|
-| 延迟分布随时间变化（"烟雾图"） | ✅ | ✅ | 单条线 | 只有实时 |
-| 安装 | 一个包，解压即跑 | Perl、RRDtool、Web 服务器 | Node.js 或 Docker | 一个二进制 |
-| Web 界面 | 内置 | CGI | 内置 | 终端 |
-| 历史 | 93 天，SQLite | RRD 文件 | 数据库 | 无 |
-| 多个测量点 | 内置集群 | 主/从 | — | — |
-| 告警 | 暂无（[Zabbix 接口](docs/ZABBIX.md)） | ✅ | ✅ | — |
+| | curveping | Uptime Kuma | gping |
+|---|---|---|---|
+| 延迟分布随时间变化（"烟雾图"） | ✅ | 单条线 | 只有实时 |
+| 安装 | 一个包，解压即跑 | Node.js 或 Docker | 一个二进制 |
+| Web 界面 | 内置 | 内置 | 终端 |
+| 历史 | 93 天，SQLite | 数据库 | 无 |
+| 多个测量点 | 内置集群 | — | — |
+| 告警 | 暂无（[Zabbix 接口](docs/ZABBIX.md)） | ✅ | — |
 
 curveping 回答的是"这条链路质量怎么样、从什么时候开始变差"，而不是"它还活着吗"。如果你主要想在网站挂掉时收到告警，目前 Uptime Kuma 更合适。
 
@@ -35,8 +35,10 @@ curveping 回答的是"这条链路质量怎么样、从什么时候开始变差
 **第 1 步 — 下载并启动**（Linux x86-64，一条命令）：
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.0/curveping-v1.0.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
+
+ARM 机器把文件名换成 `curveping-v1.0.1-linux-arm64.tar.gz`。
 
 **第 2 步 — 打开它。** 访问 <https://localhost:8518>。证书是自签的，浏览器会
 警告一次，选择继续访问即可。里面已经有一个演示目标（`www.google.com`），所以一分钟内就会出现你的第一张图表。目前还没有登录——
@@ -111,7 +113,7 @@ leader 上管理并同步到 follower，同一批人在每个节点都能登录�
 | 生成 Zabbix 令牌（文件权限 600，从不打印） | `./cping --gen-token=zabbix.token` |
 | 显示所有命令 | `./cping --help` |
 
-参数可以按任意顺序排列；端口始终是 8518。每次启动都会记录一份简短的安全
+参数可以按任意顺序排列；默认端口是 8518（`--port=N` 或 `--listen=host:port` 可改）。每次启动都会记录一份简短的安全
 摘要（监听位置、登录、编辑、Zabbix、插件）；任何暴露在外的项目都会标上 `!`。
 
 **HTTPS：** 新安装默认用自签证书提供 HTTPS，证书到期前自动更新。从 1.0.0 升级上来的
@@ -121,7 +123,7 @@ leader 上管理并同步到 follower，同一批人在每个节点都能登录�
 叠加显示。
 
 **导出 / 导入目标：** ✎ targets → ⇩ export / ⇧ import… 可以把目标列表作为
-JSON 文件迁移，与 pingping 共享——见[指南](docs/GUIDE.md#export-and-import)
+JSON 文件迁移——见[指南](docs/GUIDE.md#export-and-import)
 和[格式规范](docs/targets-format.md)。
 
 > **PING 显示 100% 丢包？** 一次性允许非特权 ICMP：
@@ -148,10 +150,6 @@ JSON 文件迁移，与 pingping 共享——见[指南](docs/GUIDE.md#export-an
 
 ---
 
-友情链接：[SmokePing](https://github.com/oetiker/SmokePing) ·
-姊妹项目：[pingping](https://github.com/route66traffic66-star/pingping)（同样的示波器，无 cgo） ·
-[⭐ Star](https://github.com/route66traffic66-star/curveping) ·
-[GitHub Sponsors](https://github.com/sponsors/route66traffic66-star)
 
 许可证：Apache 2.0
 

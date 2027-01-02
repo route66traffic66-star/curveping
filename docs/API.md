@@ -1,8 +1,6 @@
 # HTTP API
 
-curveping's web UI and the Zabbix template talk to curveping through this API. The
-same rules hold in pingping and vrf-ping, so a client written for one reads the
-others the same way.
+curveping's web UI and the Zabbix template talk to curveping through this API.
 
 The same API in machine-readable form: [openapi.yaml](openapi.yaml) (OpenAPI 3.1).
 

@@ -417,7 +417,7 @@
   <main id="main" tabindex="-1">
     <!-- The registered custom header and footer: plain text, set in Settings. -->
     <p class="brand-line" id="brandHead" hidden></p>
-    <!-- Dashboard: one column of band charts, worst first, like SmokePing. -->
+    <!-- Dashboard: one column of band charts, worst first, . -->
     <section data-page="dash">
       <div class="head">
         <div>
@@ -2817,7 +2817,7 @@ function drawChart(svg, m, uid, forceMax, height) {
     s += `<line x1="${f(xx)}" x2="${f(xx)}" y1="${top}" y2="${bot}" style="stroke:var(--scope-grid);stroke-width:1;opacity:.55"></line>`;
   }
   // Loss bars inside the plot, growing from the floor by loss%, drawn the
-  // vrf-ping way: one thin bar (at most 3px, centred) per round on the raw
+  // one thin bar (at most 3px, centred) per round on the raw
   // tier, so a round that lost everything stands at full height instead of
   // being diluted into its time bucket. The hourly tier has no rounds left,
   // so its bucket bars are capped at the same 3px and centred in the bucket.
@@ -3240,7 +3240,7 @@ function openPop(p) {
   bottom.append(cfgBox);
   pop.append(topBox, hole, bottom);
   p.wrap.append(pop); p.pop = pop; p.wrap.classList.add('open');
-  // Detail view gets the tall oscilloscope (420px, vrf-ping parity); the
+  // Detail view gets the tall oscilloscope (420px); the
   // dashboard list stays 264px so several panels share a screen.
   if (p.model && p.model.buckets.length) { p.svg.style.height = '420px'; drawChart(p.svg, p.model, p.item.id, null, 420); }
   hole.style.height = p.fp.offsetHeight + 'px';

@@ -2,7 +2,7 @@
 
 🌐 [English](README.md) · [简体中文](README.zh-CN.md) · **Español** · [العربية](README.ar.md) · [Français](README.fr.md) · [Русский](README.ru.md)
 
-> ### Una herramienta de latencia de red al estilo de SmokePing.
+> ### Una herramienta de latencia de red .
 > **Un solo paquete, SQLite integrado, interfaz web: descárgalo, descomprímelo y ejecútalo.**
 >
 > *🚫 Sin Perl. Sin RRDtool. Sin servidor web. Sin archivos de configuración.*
@@ -14,7 +14,7 @@
 <br>
 
 
-<a href="https://route66traffic66-star.github.io/curveping/"><img alt="curveping — una herramienta de latencia de red al estilo de SmokePing. Un solo binario, SQLite integrado, interfaz web." src="docs/images/curveping-dashboard.png" width="1376"></a>
+<a href="https://route66traffic66-star.github.io/curveping/"><img alt="curveping — una herramienta de latencia de red . Un solo binario, SQLite integrado, interfaz web." src="docs/images/curveping-dashboard.png" width="1376"></a>
 
 
 
@@ -23,8 +23,10 @@
 **Paso 1 — descárgala y arráncala** (Linux x86-64, un solo comando):
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.0/curveping-v1.0.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
+
+On ARM, use `curveping-v1.0.1-linux-arm64.tar.gz` in place of the amd64 file.
 
 **Paso 2 — ábrela.** Ve a <https://localhost:8518>. El certificado es
 autofirmado, así que el navegador avisa una vez: continúa de todos modos.
@@ -104,7 +106,7 @@ impresa (con tu propia contraseña en lugar de `change-me`):
 | Crear un token de Zabbix (archivo con modo 600, nunca se imprime) | `./cping --gen-token=zabbix.token` |
 | Mostrar todos los comandos | `./cping --help` |
 
-Los argumentos pueden ir en cualquier orden; el puerto es siempre 8518.
+Los argumentos pueden ir en cualquier orden; el puerto predeterminado es 8518 (`--port=N` o `--listen=host:port` lo cambia).
 Cada arranque registra un breve resumen de seguridad (dónde escucha,
 inicio de sesión, edición, Zabbix, plugins); todo lo expuesto se marca
 con `!`.
@@ -119,7 +121,7 @@ anterior, ayer o la semana pasada como una línea de mediana discontinua.
 
 **Exportar / importar objetivos:** ✎ targets → ⇩ export / ⇧ import…
 traslada una lista de objetivos como archivo JSON, compartido con
-pingping; consulta [la guía](docs/GUIDE.md#export-and-import) y la
+consulta [la guía](docs/GUIDE.md#export-and-import) y la
 [especificación del formato](docs/targets-format.md).
 
 > **¿PING muestra un 100% de pérdida?** Permite ICMP sin privilegios una vez:
@@ -145,10 +147,6 @@ Todo lo demás está en la **[guía completa](docs/GUIDE.md)**:
 
 ---
 
-Enlace amigo: [SmokePing](https://github.com/oetiker/SmokePing) ·
-Proyecto hermano: [pingping](https://github.com/route66traffic66-star/pingping) (el mismo osciloscopio sin cgo) ·
-[⭐ Star](https://github.com/route66traffic66-star/curveping) ·
-[GitHub Sponsors](https://github.com/sponsors/route66traffic66-star)
 
 Licencia: Apache 2.0
 

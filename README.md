@@ -2,7 +2,7 @@
 
 <p align="center">🌐 <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.es.md">Español</a> · <a href="README.ar.md">العربية</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a></p>
 
-<p align="center"><strong>SmokePing-style latency and packet-loss graphs from one package.</strong><br>
+<p align="center"><strong>Latency and packet-loss graphs from one package.</strong><br>
 Unpack it, run it, open the browser. No Perl, no RRDtool, no web server, no config files.</p>
 
 <p align="center"><a href="https://route66traffic66-star.github.io/curveping/"><strong>▶ Live demo</strong></a> · <a href="#quick-start">Quick start</a> · <a href="docs/GUIDE.md">Guide</a> · <a href="docs/CLUSTER.md">Clusters</a></p>
@@ -21,14 +21,14 @@ Unpack it, run it, open the browser. No Perl, no RRDtool, no web server, no conf
 - **One package to unpack, one file of data.** History stays in an embedded SQLite file for up to 93 days — ranges from 5 minutes to 90 days, plus a search window for any past week. Nothing else to install or back up.
 - **Compare sites on one page.** Run curveping in several places as a [cluster](docs/CLUSTER.md) and see the same target from each of them side by side.
 
-| | curveping | SmokePing | Uptime Kuma | gping |
-|---|---|---|---|---|
-| Latency spread over time ("smoke") | ✅ | ✅ | one line | live only |
-| Install | one package, unpack and run | Perl, RRDtool, web server | Node.js or Docker | one binary |
-| Web UI | built in | CGI | built in | terminal |
-| History | 93 days, SQLite | RRD files | database | none |
-| Several vantage points | built-in cluster | master/slave | — | — |
-| Alerts | not yet ([Zabbix endpoint](docs/ZABBIX.md)) | ✅ | ✅ | — |
+| | curveping | Uptime Kuma | gping |
+|---|---|---|---|
+| Latency spread over time ("smoke") | ✅ | one line | live only |
+| Install | one package, unpack and run | Node.js or Docker | one binary |
+| Web UI | built in | built in | terminal |
+| History | 93 days, SQLite | database | none |
+| Several vantage points | built-in cluster | — | — |
+| Alerts | not yet ([Zabbix endpoint](docs/ZABBIX.md)) | ✅ | — |
 
 curveping answers "how good is this link, and since when", not "is it up". If you mainly want an alert when a site goes down, Uptime Kuma is the better fit today.
 
@@ -37,8 +37,10 @@ curveping answers "how good is this link, and since when", not "is it up". If yo
 **Step 1 — download and start it** (Linux x86-64, one command):
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.0/curveping-v1.0.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
+
+On ARM, use `curveping-v1.0.1-linux-arm64.tar.gz` in place of the amd64 file.
 
 **Step 2 — open it.** Go to <https://localhost:8518>. The certificate is
 self-signed, so the browser warns once: continue anyway. A demo target
@@ -128,7 +130,8 @@ password in place of `change-me`):
 | Make a Zabbix token (file mode 600, never printed) | `./cping --gen-token=zabbix.token` |
 | Show all commands | `./cping --help` |
 
-Arguments can come in any order; the port is always 8518. Every start logs a short
+Arguments can come in any order; the default port is 8518 (`--port=N` or
+`--listen=host:port` changes it). Every start logs a short
 security summary (where it listens, login, editing, Zabbix, plugins); anything exposed
 is marked `!`.
 
@@ -136,7 +139,7 @@ is marked `!`.
 
 **Compare:** the **COMPARE** menu under the chart overlays the previous period, yesterday or last week as a dashed median line.
 
-**Export / import targets:** ✎ targets → ⇩ export / ⇧ import… moves a target list as a JSON file, shared with pingping — see [the guide](docs/GUIDE.md#export-and-import) and the [format spec](docs/targets-format.md).
+**Export / import targets:** ✎ targets → ⇩ export / ⇧ import… moves a target list as a JSON file — see [the guide](docs/GUIDE.md#export-and-import) and the [format spec](docs/targets-format.md).
 
 > **PING shows 100% loss?** Allow unprivileged ICMP once:
 > `echo 'net.ipv4.ping_group_range = 0 2147483647' | sudo tee /etc/sysctl.d/99-curveping.conf && sudo sysctl --system`
@@ -162,10 +165,6 @@ Everything else lives in the **[full guide](docs/GUIDE.md)**:
 
 ---
 
-Friendly link: [SmokePing](https://github.com/oetiker/SmokePing) ·
-Sibling project: [pingping](https://github.com/route66traffic66-star/pingping) (the same oscilloscope without cgo) ·
-[⭐ Star](https://github.com/route66traffic66-star/curveping) ·
-[GitHub Sponsors](https://github.com/sponsors/route66traffic66-star)
 
 License: Apache 2.0
 

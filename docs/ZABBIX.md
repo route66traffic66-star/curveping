@@ -1,8 +1,7 @@
 # Multi-point monitoring with Zabbix — a complete example
 
 curveping measures from the machine it runs on: one instance, one vantage
-point. To watch the same services **from several locations** — the job
-SmokePing's master/slave mode does — run one curveping per location and let
+point. To watch the same services **from several locations**, run one curveping per location and let
 **Zabbix** pull them together. There is no master and no slave: no curveping
 knows the others exist, nothing is pushed, and there is no pairing to
 configure. Zabbix polls each curveping's read-only stats endpoint once a

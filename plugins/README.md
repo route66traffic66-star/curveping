@@ -3,7 +3,7 @@
 curveping measures a target with a **prober**. ICMP ping and TCP connect are built
 in. Everything else is a small program, in any language, that curveping runs once per
 round. (HTTP is built in too: see [`httpprobe.go`](../httpprobe.go), the same idea
-compiled into curveping, pingping and vrf-ping.) This directory holds five official
+compiled into curveping.) This directory holds five official
 ones. They are real: you can run them against
 production, and each one is also written to be read, with the comments saying
 *why*, not just *what*.

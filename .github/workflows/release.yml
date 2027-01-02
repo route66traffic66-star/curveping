@@ -72,3 +72,62 @@ jobs:
             tar -tzf "$tarball" | grep -qx "probes/$p/probe" || { echo "missing probes/$p/probe in $tarball"; exit 1; }
           done
           tar -tzf "$tarball" | sort
+
+  arm64:
+    # linux/arm64 package, built natively: SQLite needs CGO, so the
+    # amd64 goreleaser job cannot cross-compile it. Runs after the
+    # amd64 release exists and uploads its tarball to the same
+    # release, extending SHA256SUMS with the arm64 line.
+    needs: goreleaser
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version-file: go.mod }
+      - run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - run: rustup target add aarch64-unknown-linux-musl
+      - name: Build cping and probes for arm64
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          CGO_ENABLED=1 CC=musl-gcc \
+          CGO_CFLAGS='-march=armv8-a -mtune=generic' CGO_LDFLAGS='-march=armv8-a' \
+          go build -trimpath -tags 'timetzdata sqlite_omit_load_extension' \
+            -ldflags "-s -w -X main.version=$version -linkmode external -extldflags -static" \
+            -o cping .
+          CPING_ARCH=arm64 scripts/build-probes.sh dist-probes
+      - name: Verify arm64 binaries
+        run: |
+          for bin in cping dist-probes/probes/ldap/probe dist-probes/probes/traceroute/probe; do
+            readelf -h "$bin" | grep -q 'Machine:.*AArch64' || { echo "$bin is not AArch64"; exit 1; }
+            if readelf -l "$bin" | grep -q INTERP; then echo "$bin has a dynamic loader"; exit 1; fi
+          done
+          ./cping --version
+          for p in ldap traceroute; do
+            dist-probes/probes/$p/probe </dev/null >/dev/null || rc=$?
+            rc=${rc:-0}
+            if [ "$rc" -ge 128 ]; then echo "$p died with signal (rc=$rc)"; exit 1; fi
+            echo "$p ok (rc=$rc)"
+          done
+      - name: Package and upload to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tarball="curveping-${GITHUB_REF_NAME}-linux-arm64.tar.gz"
+          mkdir -p pkg
+          install -m 0755 cping pkg/cping
+          install -m 0644 LICENSE pkg/LICENSE
+          cp -r dist-probes/probes pkg/probes
+          tar --owner=0 --group=0 --numeric-owner -czf "$tarball" -C pkg cping LICENSE probes
+          tar -tzf "$tarball" | sort
+          for p in dns ldap smtp ssh traceroute; do
+            tar -tzf "$tarball" | grep -qx "probes/$p/manifest.json" || { echo "missing probes/$p/manifest.json"; exit 1; }
+            tar -tzf "$tarball" | grep -qx "probes/$p/probe" || { echo "missing probes/$p/probe"; exit 1; }
+          done
+          gh release upload "$GITHUB_REF_NAME" "$tarball" --clobber
+          gh release download "$GITHUB_REF_NAME" --pattern SHA256SUMS --output SHA256SUMS --clobber
+          grep -v 'linux-arm64' SHA256SUMS > SHA256SUMS.tmp || true
+          sha256sum "$tarball" >> SHA256SUMS.tmp
+          mv SHA256SUMS.tmp SHA256SUMS
+          cat SHA256SUMS
+          gh release upload "$GITHUB_REF_NAME" SHA256SUMS --clobber

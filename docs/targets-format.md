@@ -1,8 +1,6 @@
 # Target list file format (`netping-targets`, version 1)
 
-pingping and curveping read and write the same file, so a list exported from one
-imports into the other. This document is identical in both repositories; the
-machine-readable version is [`targets.schema.json`](targets.schema.json)
+curveping reads and writes this file. The machine-readable version is [`targets.schema.json`](targets.schema.json)
 (JSON Schema, draft 2020-12).
 
 ## Example
@@ -79,7 +77,7 @@ cannot create a target the editor could not.
 ## Export
 
 `GET /api/targets/export` returns the file as a download named
-`pingping-targets-YYYYMMDD.json` or `curveping-targets-YYYYMMDD.json`.
+`curveping-targets-YYYYMMDD.json`.
 
 - Only the fields above are written: no row ids, history, accounts, settings or
   secrets.
@@ -133,10 +131,10 @@ before confirming, and only import lists from sources you trust.
 
 ## Who may export and import
 
-| | pingping | curveping |
-|---|---|---|
-| Export | any signed-in account (admin or viewer) — the same accounts that can already read the target list | whoever can read the target list: everyone when no `user=` is configured, otherwise a signed-in user; also on a read-only instance |
-| Import | admin accounts only | admin accounts only (or `--localhost` with no login configured) |
+| | curveping |
+|---|---|
+| Export | whoever can read the target list: everyone when no `user=` is configured, otherwise a signed-in user; also on a read-only instance |
+| Import | admin accounts only (or `--localhost` with no login configured) |
 
 Import also takes the same cross-site protection as the other write endpoints: a
 request whose `Origin` is a different site is refused, and the JSON content type

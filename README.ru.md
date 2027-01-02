@@ -2,7 +2,7 @@
 
 <p align="center">🌐 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · **Русский**</p>
 
-> ### Инструмент измерения сетевой задержки, похожий на SmokePing.
+> ### Инструмент измерения сетевой задержки, .
 > **Один пакет, встроенный SQLite, веб-интерфейс — скачайте, распакуйте и запустите.**
 >
 > *🚫 Без Perl. Без RRDtool. Без веб-сервера. Без файлов конфигурации.*
@@ -14,7 +14,7 @@
 <br>
 
 
-<a href="https://route66traffic66-star.github.io/curveping/"><img alt="curveping — a SmokePing-like network latency tool. One binary, embedded SQLite, Web UI." src="docs/images/curveping-dashboard.png" width="1376"></a>
+<a href="https://route66traffic66-star.github.io/curveping/"><img alt="curveping — a network latency tool. One binary, embedded SQLite, Web UI." src="docs/images/curveping-dashboard.png" width="1376"></a>
 
 
 
@@ -23,8 +23,10 @@
 **Шаг 1 — скачайте и запустите** (Linux x86-64, одна команда):
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.0/curveping-v1.0.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
+
+On ARM, use `curveping-v1.0.1-linux-arm64.tar.gz` in place of the amd64 file.
 
 **Шаг 2 — откройте.** Перейдите на <https://localhost:8518>. Сертификат
 самоподписанный, поэтому браузер предупредит один раз: всё равно
@@ -104,7 +106,7 @@ docker run -d --name curveping --restart unless-stopped -p 8518:8518 -v curvepin
 | Создать токен Zabbix (режим файла 600, никогда не печатается) | `./cping --gen-token=zabbix.token` |
 | Показать все команды | `./cping --help` |
 
-Аргументы могут идти в любом порядке; порт всегда 8518. Каждый запуск
+Аргументы могут идти в любом порядке; порт по умолчанию 8518 (`--port=N` или `--listen=host:port` меняет его). Каждый запуск
 пишет в лог краткую сводку по безопасности (где слушает, вход,
 редактирование, Zabbix, плагины); всё открытое наружу помечается `!`.
 
@@ -117,7 +119,7 @@ docker run -d --name curveping --restart unless-stopped -p 8518:8518 -v curvepin
 период, вчера или прошлую неделю пунктирной линией медианы.
 
 **Экспорт / импорт целей:** ✎ targets → ⇩ export / ⇧ import… переносит
-список целей в виде файла JSON, общего с pingping, — см.
+список целей в виде файла JSON, — см.
 [руководство](docs/GUIDE.md#export-and-import) и
 [спецификацию формата](docs/targets-format.md).
 
@@ -144,10 +146,6 @@ docker run -d --name curveping --restart unless-stopped -p 8518:8518 -v curvepin
 
 ---
 
-Дружественная ссылка: [SmokePing](https://github.com/oetiker/SmokePing) ·
-Родственный проект: [pingping](https://github.com/route66traffic66-star/pingping) (тот же осциллограф без cgo) ·
-[⭐ Star](https://github.com/route66traffic66-star/curveping) ·
-[GitHub Sponsors](https://github.com/sponsors/route66traffic66-star)
 
 Лицензия: Apache 2.0
 
