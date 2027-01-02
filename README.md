@@ -37,10 +37,10 @@ curveping answers "how good is this link, and since when", not "is it up". If yo
 **Step 1 — download and start it** (Linux x86-64, one command):
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.1.0/curveping-v1.1.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.1.1/curveping-v1.1.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
-On ARM, use `curveping-v1.1.0-linux-arm64.tar.gz` in place of the amd64 file.
+On ARM, use `curveping-v1.1.1-linux-arm64.tar.gz` in place of the amd64 file.
 
 **Step 2 — open it.** Go to <http://localhost:8518>. A demo target
 (`www.google.com`) is already there, so your first graph appears within a

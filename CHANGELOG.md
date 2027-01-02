@@ -2,7 +2,7 @@
 
 All notable changes to curveping are documented here.
 
-## Unreleased
+## 1.1.1 - 2027-01-02
 
 - The README, the introductions, the guide and `--help` name the address a new
   installation opens at, `http://localhost:8518`. They said `https://`, which

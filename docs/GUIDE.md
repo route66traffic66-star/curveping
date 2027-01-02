@@ -86,11 +86,11 @@ volume; it replaces the image's, under the same rules.
 
 ```bash
 sudo mkdir -p /opt/curveping && sudo chown "$USER": /opt/curveping && cd /opt/curveping
-wget https://github.com/route66traffic66-star/curveping/releases/download/v1.1.0/curveping-v1.1.0-linux-amd64.tar.gz
-# On ARM (Raspberry Pi, ARM cloud hosts) use curveping-v1.1.0-linux-arm64.tar.gz instead.
-wget https://github.com/route66traffic66-star/curveping/releases/download/v1.1.0/SHA256SUMS
-sha256sum --ignore-missing -c SHA256SUMS     # expect: curveping-v1.1.0-linux-amd64.tar.gz: OK
-tar --no-same-owner -xzf curveping-v1.1.0-linux-amd64.tar.gz
+wget https://github.com/route66traffic66-star/curveping/releases/download/v1.1.1/curveping-v1.1.1-linux-amd64.tar.gz
+# On ARM (Raspberry Pi, ARM cloud hosts) use curveping-v1.1.1-linux-arm64.tar.gz instead.
+wget https://github.com/route66traffic66-star/curveping/releases/download/v1.1.1/SHA256SUMS
+sha256sum --ignore-missing -c SHA256SUMS     # expect: curveping-v1.1.1-linux-amd64.tar.gz: OK
+tar --no-same-owner -xzf curveping-v1.1.1-linux-amd64.tar.gz
 ./cping --version
 ```
 
@@ -653,7 +653,7 @@ stays on plain HTTP; turn [HTTPS](#https) on when it suits you.
 used; delete them.
 
 **From 1.0.x:** `ping.list` and `tcp.list` are no longer read. Either upgrade to
-v1.1.0 first and start it once (it imports the lists into the database), then
+v1.1.1 first and start it once (it imports the lists into the database), then
 upgrade to the latest release; or start the new version with a login and add the
 targets again in the web UI using **the same names** — history is keyed by name,
 so it comes back. The old daily table is dropped (hourly data covers the same span).

@@ -22,10 +22,10 @@
 **الخطوة 1 — نزّله وشغّله** (Linux x86-64، بأمر واحد):
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.1.0/curveping-v1.1.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.1.1/curveping-v1.1.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
-On ARM, use `curveping-v1.1.0-linux-arm64.tar.gz` in place of the amd64 file.
+On ARM, use `curveping-v1.1.1-linux-arm64.tar.gz` in place of the amd64 file.
 
 **الخطوة 2 — افتحه.** اذهب إلى <http://localhost:8518>. يوجد هدف تجريبي
 (`www.google.com`) جاهز أصلًا، لذا يظهر أول رسم بياني خلال دقيقة. لا يوجد
