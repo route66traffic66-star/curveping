@@ -924,6 +924,12 @@ func (n *nodeRate) allow(id int64, now time.Time) bool {
 	return true
 }
 
+func (n *nodeRate) remove(id int64) {
+	n.mu.Lock()
+	delete(n.m, id)
+	n.mu.Unlock()
+}
+
 // handleReport is POST /api/cluster/report (follower -> leader).
 func (a *webApp) handleReport(w http.ResponseWriter, r *http.Request) {
 	if _, ok := a.leaderOnly(w); !ok {

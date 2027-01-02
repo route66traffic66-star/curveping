@@ -1018,7 +1018,7 @@ func (a *webApp) handleChangeMyPassword(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	var keepTok string
-	if c, err := r.Cookie("curveping_session"); err == nil {
+	if c, err := r.Cookie(sessionCookieName(r)); err == nil {
 		keepTok = c.Value
 	}
 	a.sess.revokeUserExcept(sess.user, keepTok)

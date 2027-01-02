@@ -64,6 +64,7 @@ The same with the API:
 
 ```sh
 # sign in, then ask for a code good for 3 joins within an hour
+# (add -k, or --cacert with the downloaded certificate, if it is self-signed)
 curl -c jar -H 'Content-Type: application/json' \
      -d '{"user":"admin","pass":"…"}' https://leader.example.com:8518/api/login
 curl -b jar -H 'Content-Type: application/json' -d '{"ttl_minutes":60,"uses":3}' \
@@ -91,6 +92,23 @@ CURVEPING_JOIN_CODE='q7v3…' ./cping --join=https://leader.example.com:8518 --n
   join, plain `./cping` is enough.
 - A host follows one leader. Joining a second one is refused until the host
   leaves the first.
+
+### A leader with a self-signed certificate
+
+A leader that serves [HTTPS](GUIDE.md#https) with its self-signed certificate
+adds the fingerprint of its key to every join code, after a `-`. The follower
+keeps it in `cluster.json` and talks to that leader only when the key matches, so
+`--join=https://…` needs nothing else. The key stays the same when the certificate
+is renewed. If the leader gets a certificate from an authority the follower's
+system trusts, that is accepted too. If it gets a new key (its data directory
+was lost), the follower says so and keeps probing: leave the cluster and join
+again.
+
+A leader with your own certificate adds nothing to the code: the follower's
+system has to trust that certificate, as for a leader behind a proxy.
+
+Followers set up with an `http://` address go on working after the leader turns
+HTTPS on. To move one to `https://`, let it leave and join again.
 
 Use `https://` for a leader across networks you do not control: the node token,
 the targets and the account password hashes travel in each request.
@@ -284,6 +302,7 @@ way the synced accounts stay and become this host's own table (see
 | What | Where | Protection |
 |---|---|---|
 | Join code | Leader memory only | Shown once; SHA-256 keyed; expires; limited uses |
+| Self-signed leader | Join code, then follower `cluster.json` | 128 bits of the key's SHA-256; any other key is refused unless the system trusts its certificate |
 | Node token | Follower `cluster.json` | 256 random bits; file mode 0600 |
 | Node token | Leader database | SHA-256 only |
 | Wrong codes and tokens | Leader | Throttled per address; join, config and report throttles are separate |

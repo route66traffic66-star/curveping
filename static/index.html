@@ -550,6 +550,7 @@
       <nav class="tabs" id="setTabs" aria-label="Settings">
         <a href="#/settings/general" data-tab="general" data-i18n="tabGeneral">General</a>
         <a href="#/settings/accounts" data-tab="accounts" data-i18n="tabAccounts">Accounts</a>
+        <a href="#/settings/https" data-tab="https">HTTPS</a>
         <a href="#/settings/cluster" data-tab="cluster" data-i18n="clTitle">Cluster</a>
         <a href="#/settings/plugins" data-tab="plugins" data-i18n="tabPlugins">Plugins</a>
         <a href="#/settings/registration" data-tab="registration" data-i18n="regTitle">Registration</a>
@@ -602,6 +603,28 @@
             <button class="btn primary" type="submit" data-i18n="accAddBtn">Add account</button>
           </div>
           <span class="err" id="accErr" role="alert"></span>
+        </form>
+      </div>
+      <div class="card" id="httpsCard" data-tab="https">
+        <h2>HTTPS</h2>
+        <dl class="kv" id="hsInfo"></dl>
+        <p class="hint" id="hsHint" style="margin-top:12px"></p>
+        <p id="hsGet" hidden style="margin-top:8px"><a href="/api/https/cert" download="curveping.crt" data-i18n="hsGet">Download the certificate</a></p>
+        <form class="set" id="hsForm" autocomplete="off" hidden style="margin-top:12px">
+          <label for="hsMode" data-i18n="hsMode">Serve this page over</label>
+          <select class="field" id="hsMode" style="width:100%">
+            <option value="self" data-i18n="hsSelf">HTTPS with a self-signed certificate</option>
+            <option value="own" data-i18n="hsOwn">HTTPS with your own certificate</option>
+            <option value="off" data-i18n="hsOff">HTTP, not encrypted</option>
+          </select>
+          <label for="hsNames" data-hs="self" data-i18n="hsAdd">More names or addresses</label>
+          <input class="field mono" id="hsNames" data-hs="self" placeholder="monitor.lan, 192.168.1.10" style="width:100%">
+          <label for="hsCert" data-hs="own" data-i18n="hsCert">Certificate and chain (PEM)</label>
+          <textarea class="field mono" id="hsCert" data-hs="own" rows="4" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----" style="width:100%"></textarea>
+          <label for="hsKey" data-hs="own" data-i18n="hsKey">Private key (PEM)</label>
+          <textarea class="field mono" id="hsKey" data-hs="own" rows="4" spellcheck="false" placeholder="-----BEGIN PRIVATE KEY-----" style="width:100%"></textarea>
+          <span></span>
+          <div class="row"><button class="btn primary" type="submit" data-i18n="save">Save</button><span class="err" id="hsErr" role="alert"></span></div>
         </form>
       </div>
       <div class="card" id="plugCard" data-tab="plugins">
@@ -759,6 +782,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 // records, it does not notify.
 const DICT = {
   zh: {
+    hsMode: '访问方式', hsOff: 'HTTP（不加密）', hsSelf: 'HTTPS，自签证书', hsOwn: 'HTTPS，自己的证书', hsNames: '证书里的名称', hsFp: '指纹（SHA-256）', hsAdd: '另外加的名称或地址', hsCert: '证书和证书链（PEM）', hsKey: '私钥（PEM）', hsGet: '下载证书', hsHintSelf: '自签证书没有机构担保，所以每个浏览器会警告一次：选择继续访问即可，也可以下载证书，加到设备的受信任证书里。有效期一年，到期前自动更新。', hsHintOff: '密码和页面内容在网络上不加密传输。', hsLocked: '由启动参数 {0} 决定。去掉它并重启后，才能在这里选择。', hsConfirmOn: '现在切换到 HTTPS？页面会在 https:// 地址重新打开，需要重新登录。用自签证书时浏览器会先警告，选择继续访问即可。', hsConfirmOff: '切换到 HTTP？密码将在网络上不加密传输。页面会在 http:// 地址重新打开，需要重新登录。',
     tabAccounts: '账号', accMeTitle: '当前账号', accCurPassPh: '当前密码', accNewPassPh: '新密码（至少 8 位）', accSavePass: '修改密码', accPassSaved: '密码已更新，其他设备会话已失效。', accListTitle: '账号管理', accLocalNote: '账号保存在数据目录的 users.json 中（仅密码哈希）。集群中以主节点为准：主节点账号同步到从节点，请在主节点管理。只读账号仅可查看，不能修改配置。', accColUser: '用户名', accColRole: '角色', accColSource: '来源', accRoleAdmin: '管理员', accRoleReadonly: '只读', accSrcCLI: '启动参数', accSrcLocal: '本地文件', accUserPh: '用户名', accPassPh: '密码（至少 8 位）', accAddBtn: '添加账号', accResetPass: '重置密码', accResetPrompt: '为「{0}」输入新密码（至少 8 位）：', accDelBtn: '删除', accDelConfirm: '确认删除账号「{0}」？', accNone: '尚未配置登录账号（仅本机可直接创建首个管理员）。', accCliNote: '启动参数账号请通过命令行或 passwd-file 修改密码。', accBootNote: '当前未启用登录，请从本机创建首个管理员账号以开启认证。', accSyncedNote: '本机是从节点：账号由主节点（{0}）同步而来，在此只读。请到主节点增删改账号、重置密码；变更在下次同步后生效。', accSrcSynced: '主节点同步', clJoinWarn: '加入后，主节点的账号表将整表覆盖本机账号，本机现有账号会被替换；账号在此只读，改到主节点管理。确认加入？',
     skip: '跳到内容', search: '搜索', searchPh: '搜索目标、地址、分组', language: '界面语言',
     run: '探测运行中', runBad: '连接中断', runRefused: '访问被拒绝', navDash: '仪表盘', navTargets: '目标', navSites: '站点', sitesStandalone: '站点（单机）', sitesCluster: '站点（集群）', navAnom: '异常', navSettings: '设置', logout: '退出登录',
@@ -830,6 +854,7 @@ const DICT = {
     recordOnly: 'CURVEPING 仅在界面与日志中记录异常，不发送通知。告警请由 Zabbix 拉取数据实现。',
   },
   ja: {
+    hsMode: 'このページの配信方法', hsOff: 'HTTP（暗号化なし）', hsSelf: 'HTTPS（自己署名証明書）', hsOwn: 'HTTPS（自分の証明書）', hsNames: '証明書に含まれる名前', hsFp: 'フィンガープリント（SHA-256）', hsAdd: '追加する名前またはアドレス', hsCert: '証明書とチェーン（PEM）', hsKey: '秘密鍵（PEM）', hsGet: '証明書をダウンロード', hsHintSelf: '自己署名証明書は認証局の保証がないため、ブラウザーごとに一度警告が出ます。そのまま続行するか、証明書をダウンロードして端末の信頼済み証明書に追加してください。有効期間は1年で、自動で更新されます。', hsHintOff: 'パスワードとページの内容が暗号化されずにネットワークを流れます。', hsLocked: '起動オプション {0} で決まっています。ここで選ぶには、外して再起動してください。', hsConfirmOn: 'HTTPS に切り替えますか？ページは https:// のアドレスで開き直され、もう一度サインインが必要です。自己署名証明書ではブラウザーが先に警告を出しますが、そのまま続行してください。', hsConfirmOff: 'HTTP に切り替えますか？パスワードが暗号化されずにネットワークを流れます。ページは http:// のアドレスで開き直され、もう一度サインインが必要です。',
     tabAccounts: 'アカウント', accMeTitle: '現在のアカウント', accCurPassPh: '現在のパスワード', accNewPassPh: '新しいパスワード（8文字以上）', accSavePass: 'パスワード変更', accPassSaved: 'パスワードを更新しました（他のセッションは無効化されました）。', accListTitle: 'アカウント管理', accLocalNote: 'アカウントはデータディレクトリの users.json に保存されます（パスワードハッシュのみ）。クラスターではリーダーが正で、アカウントはフォロワーへ同期されます。管理はリーダーで行ってください。閲覧専用アカウントは設定を変更できません。', accColUser: 'ユーザー名', accColRole: '権限', accColSource: '種別', accRoleAdmin: '管理者', accRoleReadonly: '閲覧専用', accSrcCLI: '起動引数', accSrcLocal: 'ローカルファイル', accUserPh: 'ユーザー名', accPassPh: 'パスワード（8文字以上）', accAddBtn: 'アカウント追加', accResetPass: 'パスワード再設定', accResetPrompt: '{0} の新しいパスワード（8文字以上）：', accDelBtn: '削除', accDelConfirm: 'アカウント {0} を削除しますか？', accNone: 'ログインアカウントは未設定です。', accCliNote: '起動引数アカウントのパスワードは起動オプションで変更してください。', accBootNote: 'ログインはまだ無効です。localhost から最初の管理者アカウントを作成してください。', accSyncedNote: 'このホストはフォロワーです。アカウントはリーダー（{0}）から同期され、ここでは読み取り専用です。追加・変更・削除とパスワード再設定はリーダーで行ってください。変更は次回同期後に反映されます。', accSrcSynced: 'リーダーから同期', clJoinWarn: '参加すると、リーダーのアカウント表がこのホストのアカウントを丸ごと置き換えます。アカウントはここでは読み取り専用になり、管理はリーダーで行います。参加しますか？',
     skip: '本文へ移動', search: '検索', searchPh: 'ターゲット・アドレス・グループを検索', language: '表示言語',
     run: '計測中', runBad: '接続が切れています', runRefused: 'アクセスが拒否されました', navDash: 'ダッシュボード', navTargets: 'ターゲット', navSites: 'サイト', sitesStandalone: 'サイト（単独）', sitesCluster: 'サイト（クラスター）', navAnom: '異常', navSettings: '設定', logout: 'ログアウト',
@@ -901,6 +926,7 @@ const DICT = {
     recordOnly: 'CURVEPING は異常を画面とログに記録するだけで、通知はしません。アラートが必要なときは Zabbix がデータを取得して行います。',
   },
   en: {
+    hsMode: 'Serve this page over', hsOff: 'HTTP, not encrypted', hsSelf: 'HTTPS with a self-signed certificate', hsOwn: 'HTTPS with your own certificate', hsNames: 'Names in the certificate', hsFp: 'Fingerprint (SHA-256)', hsAdd: 'More names or addresses', hsCert: 'Certificate and chain (PEM)', hsKey: 'Private key (PEM)', hsGet: 'Download the certificate', hsHintSelf: 'No authority vouches for a self-signed certificate, so each browser warns once: continue anyway, or download it and add it to the trusted certificates of your devices. It lasts a year and is renewed by itself.', hsHintOff: 'Passwords and pages cross the network unencrypted.', hsLocked: 'Set by the start option {0}. Remove it and restart to choose here.', hsConfirmOn: 'Switch to HTTPS now? The page reopens at an https:// address and you sign in again. With a self-signed certificate the browser warns first: continue anyway.', hsConfirmOff: 'Switch to plain HTTP? Passwords will cross the network unencrypted. The page reopens at an http:// address and you sign in again.',
     tabAccounts: 'Accounts', accMeTitle: 'Current account', accCurPassPh: 'Current password', accNewPassPh: 'New password (8+ chars)', accSavePass: 'Change password', accPassSaved: 'Password updated. Other sessions signed out.', accListTitle: 'Accounts', accLocalNote: 'Accounts are stored in users.json in the data directory (password hashes only). In a cluster the leader is authoritative: its accounts sync to followers, so manage accounts on the leader. Read-only accounts can view but not change anything.', accColUser: 'Username', accColRole: 'Role', accColSource: 'Source', accRoleAdmin: 'Admin', accRoleReadonly: 'Read-only', accSrcCLI: 'CLI', accSrcLocal: 'Local file', accUserPh: 'Username', accPassPh: 'Password (8+ chars)', accAddBtn: 'Add account', accResetPass: 'Reset password', accResetPrompt: 'Enter a new password for {0} (8+ chars):', accDelBtn: 'Delete', accDelConfirm: 'Delete account {0}?', accNone: 'No login accounts configured yet (localhost may create the first admin).', accCliNote: 'CLI account passwords are changed via startup arguments or passwd-file.', accBootNote: 'Login is not enabled yet. Create the first admin account from localhost to enable authentication.', accSyncedNote: 'This host is a follower: accounts sync from the leader ({0}) and are read-only here. Add, change, delete and reset passwords on the leader; changes take effect here at the next sync.', accSrcSynced: 'Synced from leader', clJoinWarn: 'Joining replaces this host’s whole account table with the leader’s: accounts here now will be overwritten, and accounts become read-only here, managed on the leader. Join anyway?',
     skip: 'Skip to content', search: 'Search', searchPh: 'Search targets, addresses, groups', language: 'Language',
     run: 'Probing', runBad: 'Connection lost', runRefused: 'Access refused', navDash: 'Dashboard', navTargets: 'Targets', navSites: 'Sites', sitesStandalone: 'Sites (standalone)', sitesCluster: 'Sites (cluster)', navAnom: 'Anomalies', navSettings: 'Settings', logout: 'Log out',
@@ -972,6 +998,7 @@ const DICT = {
     recordOnly: 'CURVEPING records anomalies in the interface and its log; it sends no notifications. For alerting, have Zabbix pull the data.',
   },
   es: {
+    hsMode: 'Servir esta página por', hsOff: 'HTTP, sin cifrar', hsSelf: 'HTTPS con un certificado autofirmado', hsOwn: 'HTTPS con tu propio certificado', hsNames: 'Nombres en el certificado', hsFp: 'Huella digital (SHA-256)', hsAdd: 'Más nombres o direcciones', hsCert: 'Certificado y cadena (PEM)', hsKey: 'Clave privada (PEM)', hsGet: 'Descargar el certificado', hsHintSelf: 'Ninguna autoridad avala un certificado autofirmado, así que cada navegador avisa una vez: continúa de todos modos, o descárgalo y añádelo a los certificados de confianza de tus dispositivos. Dura un año y se renueva solo.', hsHintOff: 'Las contraseñas y las páginas cruzan la red sin cifrar.', hsLocked: 'Lo fija la opción de inicio {0}. Quítala y reinicia para elegir aquí.', hsConfirmOn: '¿Cambiar a HTTPS ahora? La página se vuelve a abrir en una dirección https:// y tendrás que iniciar sesión otra vez. Con un certificado autofirmado, el navegador avisa antes: continúa de todos modos.', hsConfirmOff: '¿Cambiar a HTTP? Las contraseñas cruzarán la red sin cifrar. La página se vuelve a abrir en una dirección http:// y tendrás que iniciar sesión otra vez.',
     tabAccounts: 'Cuentas', accMeTitle: 'Cuenta actual', accCurPassPh: 'Contraseña actual', accNewPassPh: 'Nueva contraseña (8+ caracteres)', accSavePass: 'Cambiar contraseña', accPassSaved: 'Contraseña actualizada. Otras sesiones cerradas.', accListTitle: 'Cuentas', accLocalNote: 'Las cuentas se guardan en users.json en el directorio de datos (solo hashes de contraseña). En un clúster manda el líder: sus cuentas se sincronizan a los seguidores, así que gestiónalas en el líder. Las cuentas de solo lectura no pueden cambiar nada.', accColUser: 'Usuario', accColRole: 'Rol', accColSource: 'Origen', accRoleAdmin: 'Administrador', accRoleReadonly: 'Solo lectura', accSrcCLI: 'CLI', accSrcLocal: 'Archivo local', accUserPh: 'Usuario', accPassPh: 'Contraseña (8+ caracteres)', accAddBtn: 'Añadir cuenta', accResetPass: 'Restablecer', accResetPrompt: 'Nueva contraseña para {0} (8+ caracteres):', accDelBtn: 'Eliminar', accDelConfirm: '¿Eliminar la cuenta {0}?', accNone: 'Sin cuentas configuradas (localhost puede crear el primer administrador).', accCliNote: 'Las contraseñas CLI se cambian desde los argumentos de inicio.', accBootNote: 'El inicio de sesión no está activo. Cree la primera cuenta de administrador desde localhost.', accSyncedNote: 'Este equipo es un seguidor: las cuentas se sincronizan desde el líder ({0}) y aquí son de solo lectura. Añade, cambia, elimina y restablece contraseñas en el líder; los cambios llegan en la próxima sincronización.', accSrcSynced: 'Sincronizada del líder', clJoinWarn: 'Al unirse, la tabla de cuentas del líder reemplaza por completo las cuentas de este equipo: las actuales se sobrescribirán y las cuentas serán de solo lectura aquí, gestionadas en el líder. ¿Unirse de todos modos?',
     skip: 'Saltar al contenido', search: 'Buscar', searchPh: 'Buscar objetivos, direcciones, grupos', language: 'Idioma',
     run: 'Sondeando', runBad: 'Conexión perdida', runRefused: 'Acceso rechazado', navDash: 'Panel', navTargets: 'Objetivos', navSites: 'Sitios', sitesStandalone: 'Sitios (independiente)', sitesCluster: 'Sitios (clúster)', navAnom: 'Anomalías', navSettings: 'Ajustes', logout: 'Cerrar sesión',
@@ -1043,6 +1070,7 @@ const DICT = {
     recordOnly: 'CURVEPING registra las anomalías en la interfaz y en su registro; no envía notificaciones. Para alertas, haz que Zabbix extraiga los datos.',
   },
   ar: {
+    hsMode: 'طريقة عرض هذه الصفحة', hsOff: 'HTTP، دون تشفير', hsSelf: 'HTTPS بشهادة موقّعة ذاتيًا', hsOwn: 'HTTPS بشهادتك الخاصة', hsNames: 'الأسماء في الشهادة', hsFp: 'البصمة (SHA-256)', hsAdd: 'أسماء أو عناوين إضافية', hsCert: 'الشهادة وسلسلتها (PEM)', hsKey: 'المفتاح الخاص (PEM)', hsGet: 'تنزيل الشهادة', hsHintSelf: 'لا تضمن أي جهة شهادة موقّعة ذاتيًا، لذا يحذّر كل متصفح مرة واحدة: تابع رغم ذلك، أو نزّلها وأضفها إلى الشهادات الموثوقة في أجهزتك. مدتها سنة وتتجدد تلقائيًا.', hsHintOff: 'تعبر كلمات المرور والصفحات الشبكة دون تشفير.', hsLocked: 'يحدّده خيار التشغيل {0}. أزله وأعد التشغيل لتختار هنا.', hsConfirmOn: 'التبديل إلى HTTPS الآن؟ تُفتح الصفحة من جديد على عنوان https:// وعليك تسجيل الدخول مجددًا. مع شهادة موقّعة ذاتيًا يحذّر المتصفح أولًا: تابع رغم ذلك.', hsConfirmOff: 'التبديل إلى HTTP؟ ستعبر كلمات المرور الشبكة دون تشفير. تُفتح الصفحة من جديد على عنوان http:// وعليك تسجيل الدخول مجددًا.',
     tabAccounts: 'الحسابات', accMeTitle: 'الحساب الحالي', accCurPassPh: 'كلمة المرور الحالية', accNewPassPh: 'كلمة مرور جديدة (8+ أحرف)', accSavePass: 'تغيير كلمة المرور', accPassSaved: 'تم تحديث كلمة المرور وإنهاء الجلسات الأخرى.', accListTitle: 'الحسابات', accLocalNote: 'تُحفظ الحسابات في users.json في مجلد البيانات (بصمات كلمات المرور فقط). في الكتلة القائد هو المرجع: تُزامَن حساباته إلى التابعين، فأدر الحسابات على القائد. حسابات القراءة فقط لا تستطيع تغيير شيء.', accColUser: 'اسم المستخدم', accColRole: 'الدور', accColSource: 'المصدر', accRoleAdmin: 'مشرف', accRoleReadonly: 'قراءة فقط', accSrcCLI: 'سطر الأوامر', accSrcLocal: 'ملف محلي', accUserPh: 'اسم المستخدم', accPassPh: 'كلمة المرور (8+ أحرف)', accAddBtn: 'إضافة حساب', accResetPass: 'إعادة تعيين', accResetPrompt: 'أدخل كلمة مرور جديدة لـ {0} (8+ أحرف):', accDelBtn: 'حذف', accDelConfirm: 'حذف الحساب {0}؟', accNone: 'لم يتم إعداد حسابات بعد.', accCliNote: 'يتم تغيير كلمة مرور حساب سطر الأوامر من إعدادات التشغيل.', accBootNote: 'تسجيل الدخول غير مفعل بعد. أنشئ أول حساب مشرف من localhost.', accSyncedNote: 'هذا المضيف تابع: تُزامَن الحسابات من القائد ({0}) وهي هنا للقراءة فقط. أضف وغيّر واحذف وأعد تعيين كلمات المرور على القائد؛ تسري التغييرات هنا عند المزامنة التالية.', accSrcSynced: 'متزامنة من القائد', clJoinWarn: 'عند الانضمام يحل جدول حسابات القائد محل حسابات هذا المضيف بالكامل: ستُستبدل الحسابات الحالية وتصبح الحسابات هنا للقراءة فقط وتُدار على القائد. الانضمام رغم ذلك؟',
     skip: 'تخطَّ إلى المحتوى', search: 'بحث', searchPh: 'ابحث عن أهداف أو عناوين أو مجموعات', language: 'اللغة',
     run: 'جارٍ القياس', runBad: 'انقطع الاتصال', runRefused: 'تم رفض الوصول', navDash: 'لوحة المعلومات', navTargets: 'الأهداف', navSites: 'المواقع', sitesStandalone: 'المواقع (مستقل)', sitesCluster: 'المواقع (مجموعة)', navAnom: 'الحالات الشاذة', navSettings: 'الإعدادات', logout: 'تسجيل الخروج',
@@ -1114,6 +1142,7 @@ const DICT = {
     recordOnly: 'CURVEPING يسجّل الحالات الشاذة في الواجهة وسجلّه؛ ولا يرسل إشعارات. للتنبيه، اجعل Zabbix يجلب البيانات.',
   },
   fr: {
+    hsMode: 'Servir cette page en', hsOff: 'HTTP, non chiffré', hsSelf: 'HTTPS avec un certificat auto-signé', hsOwn: 'HTTPS avec votre propre certificat', hsNames: 'Noms dans le certificat', hsFp: 'Empreinte (SHA-256)', hsAdd: 'Autres noms ou adresses', hsCert: 'Certificat et chaîne (PEM)', hsKey: 'Clé privée (PEM)', hsGet: 'Télécharger le certificat', hsHintSelf: 'Aucune autorité ne garantit un certificat auto-signé, donc chaque navigateur avertit une fois : continuez malgré tout, ou téléchargez-le et ajoutez-le aux certificats de confiance de vos appareils. Il dure un an et se renouvelle tout seul.', hsHintOff: 'Les mots de passe et les pages traversent le réseau en clair.', hsLocked: 'Fixé par l’option de démarrage {0}. Retirez-la et redémarrez pour choisir ici.', hsConfirmOn: 'Passer en HTTPS maintenant ? La page se rouvre à une adresse https:// et vous devrez vous reconnecter. Avec un certificat auto-signé, le navigateur avertit d’abord : continuez malgré tout.', hsConfirmOff: 'Passer en HTTP ? Les mots de passe traverseront le réseau en clair. La page se rouvre à une adresse http:// et vous devrez vous reconnecter.',
     tabAccounts: 'Comptes', accMeTitle: 'Compte actuel', accCurPassPh: 'Mot de passe actuel', accNewPassPh: 'Nouveau mot de passe (8+ car.)', accSavePass: 'Changer le mot de passe', accPassSaved: 'Mot de passe mis à jour. Autres sessions fermées.', accListTitle: 'Comptes', accLocalNote: 'Les comptes sont stockés dans users.json dans le dossier de données (empreintes de mots de passe seulement). Dans une grappe, le leader fait foi : ses comptes se synchronisent vers les suiveurs, gérez-les donc sur le leader. Les comptes en lecture seule ne peuvent rien modifier.', accColUser: 'Utilisateur', accColRole: 'Rôle', accColSource: 'Source', accRoleAdmin: 'Admin', accRoleReadonly: 'Lecture seule', accSrcCLI: 'CLI', accSrcLocal: 'Fichier local', accUserPh: 'Utilisateur', accPassPh: 'Mot de passe (8+ car.)', accAddBtn: 'Ajouter', accResetPass: 'Réinitialiser', accResetPrompt: 'Nouveau mot de passe pour {0} (8+ car.) :', accDelBtn: 'Supprimer', accDelConfirm: 'Supprimer le compte {0} ?', accNone: 'Aucun compte configuré.', accCliNote: 'Les mots de passe CLI se modifient au démarrage.', accBootNote: 'Connexion désactivée. Créez le premier compte admin depuis localhost.', accSyncedNote: 'Cet hôte est un suiveur : les comptes se synchronisent depuis le leader ({0}) et sont en lecture seule ici. Ajoutez, modifiez, supprimez et réinitialisez les mots de passe sur le leader ; les changements arrivent à la prochaine synchronisation.', accSrcSynced: 'Synchronisé du leader', clJoinWarn: 'En rejoignant, la table des comptes du leader remplace entièrement les comptes de cet hôte : les comptes actuels seront écrasés et les comptes deviendront en lecture seule ici, gérés sur le leader. Rejoindre quand même ?',
     skip: 'Aller au contenu', search: 'Rechercher', searchPh: 'Cibles, adresses, groupes', language: 'Langue',
     run: 'Mesure en cours', runBad: 'Connexion perdue', runRefused: 'Accès refusé', navDash: 'Tableau de bord', navTargets: 'Cibles', navSites: 'Sites', sitesStandalone: 'Sites (autonome)', sitesCluster: 'Sites (cluster)', navAnom: 'Anomalies', navSettings: 'Réglages', logout: 'Se déconnecter',
@@ -1185,6 +1214,7 @@ const DICT = {
     recordOnly: 'CURVEPING enregistre les anomalies dans l’interface et son journal ; il n’envoie aucune notification. Pour les alertes, faites récupérer les données par Zabbix.',
   },
   ru: {
+    hsMode: 'Открывать эту страницу по', hsOff: 'HTTP, без шифрования', hsSelf: 'HTTPS с самоподписанным сертификатом', hsOwn: 'HTTPS со своим сертификатом', hsNames: 'Имена в сертификате', hsFp: 'Отпечаток (SHA-256)', hsAdd: 'Дополнительные имена или адреса', hsCert: 'Сертификат и цепочка (PEM)', hsKey: 'Закрытый ключ (PEM)', hsGet: 'Скачать сертификат', hsHintSelf: 'За самоподписанный сертификат никто не ручается, поэтому каждый браузер предупредит один раз: всё равно продолжайте или скачайте его и добавьте в доверенные сертификаты своих устройств. Он действует год и обновляется сам.', hsHintOff: 'Пароли и страницы идут по сети без шифрования.', hsLocked: 'Задано параметром запуска {0}. Чтобы выбирать здесь, уберите его и перезапустите.', hsConfirmOn: 'Перейти на HTTPS сейчас? Страница откроется заново по адресу https://, и нужно будет войти ещё раз. С самоподписанным сертификатом браузер сначала предупредит: всё равно продолжайте.', hsConfirmOff: 'Перейти на HTTP? Пароли пойдут по сети без шифрования. Страница откроется заново по адресу http://, и нужно будет войти ещё раз.',
     tabAccounts: 'Аккаунты', accMeTitle: 'Текущий аккаунт', accCurPassPh: 'Текущий пароль', accNewPassPh: 'Новый пароль (8+ симв.)', accSavePass: 'Сменить пароль', accPassSaved: 'Пароль обновлён. Другие сессии завершены.', accListTitle: 'Аккаунты', accLocalNote: 'Аккаунты хранятся в users.json в каталоге данных (только хэши паролей). В кластере главный — ведущий: его аккаунты синхронизируются на ведомых, поэтому управляйте аккаунтами на ведущем. Аккаунты только для чтения ничего менять не могут.', accColUser: 'Логин', accColRole: 'Роль', accColSource: 'Источник', accRoleAdmin: 'Админ', accRoleReadonly: 'Только чтение', accSrcCLI: 'CLI', accSrcLocal: 'Локальный файл', accUserPh: 'Логин', accPassPh: 'Пароль (8+ симв.)', accAddBtn: 'Добавить', accResetPass: 'Сбросить пароль', accResetPrompt: 'Новый пароль для {0} (8+ симв.):', accDelBtn: 'Удалить', accDelConfirm: 'Удалить аккаунт {0}?', accNone: 'Аккаунты ещё не настроены.', accCliNote: 'Пароли CLI-аккаунтов меняются в параметрах запуска.', accBootNote: 'Вход ещё не включён. Создайте первого администратора с localhost.', accSyncedNote: 'Этот хост — ведомый: аккаунты синхронизируются с ведущего ({0}) и здесь доступны только для чтения. Добавляйте, меняйте, удаляйте и сбрасывайте пароли на ведущем; изменения вступят в силу здесь при следующей синхронизации.', accSrcSynced: 'Синхронизировано с ведущего', clJoinWarn: 'При присоединении таблица аккаунтов ведущего полностью заменит аккаунты этого хоста: нынешние аккаунты будут перезаписаны, а аккаунты здесь станут только для чтения и будут управляться на ведущем. Всё равно присоединиться?',
     skip: 'К содержанию', search: 'Поиск', searchPh: 'Поиск целей, адресов, групп', language: 'Язык',
     run: 'Проверка идёт', runBad: 'Связь потеряна', runRefused: 'Доступ запрещён', navDash: 'Обзор', navTargets: 'Цели', navSites: 'Площадки', sitesStandalone: 'Площадки (один)', sitesCluster: 'Площадки (кластер)', navAnom: 'Аномалии', navSettings: 'Настройки', logout: 'Выйти',
@@ -1256,6 +1286,7 @@ const DICT = {
     recordOnly: 'CURVEPING записывает аномалии в интерфейсе и логе; уведомлений он не шлёт. Для оповещений пусть Zabbix забирает данные.',
   },
   pt: {
+    hsMode: 'Servir esta página por', hsOff: 'HTTP, sem criptografia', hsSelf: 'HTTPS com um certificado autoassinado', hsOwn: 'HTTPS com seu próprio certificado', hsNames: 'Nomes no certificado', hsFp: 'Impressão digital (SHA-256)', hsAdd: 'Mais nomes ou endereços', hsCert: 'Certificado e cadeia (PEM)', hsKey: 'Chave privada (PEM)', hsGet: 'Baixar o certificado', hsHintSelf: 'Nenhuma autoridade garante um certificado autoassinado, por isso cada navegador avisa uma vez: continue mesmo assim, ou baixe-o e adicione-o aos certificados confiáveis dos seus dispositivos. Ele vale por um ano e se renova sozinho.', hsHintOff: 'Senhas e páginas passam pela rede sem criptografia.', hsLocked: 'Definido pela opção de inicialização {0}. Remova-a e reinicie para escolher aqui.', hsConfirmOn: 'Mudar para HTTPS agora? A página reabre em um endereço https:// e você entra de novo. Com um certificado autoassinado, o navegador avisa antes: continue mesmo assim.', hsConfirmOff: 'Mudar para HTTP? As senhas passarão pela rede sem criptografia. A página reabre em um endereço http:// e você entra de novo.',
     tabAccounts: 'Contas', accMeTitle: 'Conta atual', accCurPassPh: 'Senha atual', accNewPassPh: 'Nova senha (mínimo de 8 caracteres)',
     accSavePass: 'Alterar senha', accPassSaved: 'Senha atualizada. As outras sessões foram encerradas.', accListTitle: 'Contas',
     accLocalNote: 'As contas são armazenadas em users.json no diretório de dados (somente hashes de senha). Em um cluster, o líder é a referência: as contas dele são sincronizadas com os seguidores, portanto gerencie as contas no líder. Contas somente leitura podem visualizar, mas não alterar nada.',
@@ -1386,6 +1417,7 @@ const DICT = {
     recordOnly: 'O CURVEPING registra anomalias na interface e no seu log; não envia notificações. Para alertas, faça o Zabbix coletar os dados.',
   },
   de: {
+    hsMode: 'Diese Seite ausliefern über', hsOff: 'HTTP, unverschlüsselt', hsSelf: 'HTTPS mit selbstsigniertem Zertifikat', hsOwn: 'HTTPS mit eigenem Zertifikat', hsNames: 'Namen im Zertifikat', hsFp: 'Fingerabdruck (SHA-256)', hsAdd: 'Weitere Namen oder Adressen', hsCert: 'Zertifikat und Kette (PEM)', hsKey: 'Privater Schlüssel (PEM)', hsGet: 'Zertifikat herunterladen', hsHintSelf: 'Für ein selbstsigniertes Zertifikat bürgt keine Zertifizierungsstelle, deshalb warnt jeder Browser einmal: trotzdem fortfahren, oder es herunterladen und auf Ihren Geräten zu den vertrauenswürdigen Zertifikaten hinzufügen. Es gilt ein Jahr und erneuert sich von selbst.', hsHintOff: 'Passwörter und Seiten gehen unverschlüsselt durchs Netz.', hsLocked: 'Durch die Startoption {0} festgelegt. Entfernen Sie sie und starten Sie neu, um hier zu wählen.', hsConfirmOn: 'Jetzt auf HTTPS umstellen? Die Seite öffnet sich neu unter einer https://-Adresse, und Sie melden sich erneut an. Bei einem selbstsignierten Zertifikat warnt der Browser zuerst: trotzdem fortfahren.', hsConfirmOff: 'Auf HTTP umstellen? Passwörter gehen dann unverschlüsselt durchs Netz. Die Seite öffnet sich neu unter einer http://-Adresse, und Sie melden sich erneut an.',
     tabAccounts: 'Konten', accMeTitle: 'Aktuelles Konto', accCurPassPh: 'Aktuelles Passwort', accNewPassPh: 'Neues Passwort (mindestens 8 Zeichen)',
     accSavePass: 'Passwort ändern', accPassSaved: 'Passwort aktualisiert. Andere Sitzungen wurden abgemeldet.', accListTitle: 'Konten',
     accLocalNote: 'Konten werden in users.json im Datenverzeichnis gespeichert (nur Passwort-Hashes). In einem Cluster ist der Leader maßgeblich: Seine Konten werden auf die Follower übertragen, daher Konten auf dem Leader verwalten. Konten mit Nur-Lese-Rechten können ansehen, aber nichts ändern.',
@@ -1522,6 +1554,7 @@ const DICT = {
     recordOnly: 'CURVEPING protokolliert Anomalien in der Oberfläche und in seinem Log; es sendet keine Benachrichtigungen. Für Alarme lassen Sie Zabbix die Daten abrufen.',
   },
   ko: {
+    hsMode: '이 페이지 접속 방식', hsOff: 'HTTP(암호화 안 됨)', hsSelf: 'HTTPS(자체 서명 인증서)', hsOwn: 'HTTPS(내 인증서)', hsNames: '인증서에 있는 이름', hsFp: '지문(SHA-256)', hsAdd: '추가할 이름 또는 주소', hsCert: '인증서와 체인(PEM)', hsKey: '개인 키(PEM)', hsGet: '인증서 내려받기', hsHintSelf: '자체 서명 인증서는 보증하는 기관이 없어 브라우저마다 한 번씩 경고합니다. 그대로 계속하거나, 인증서를 내려받아 기기의 신뢰할 수 있는 인증서에 추가하십시오. 유효 기간은 1년이며 자동으로 갱신됩니다.', hsHintOff: '비밀번호와 페이지 내용이 암호화되지 않은 채 네트워크를 지나갑니다.', hsLocked: '시작 옵션 {0}(으)로 정해져 있습니다. 여기서 선택하려면 옵션을 빼고 다시 시작하십시오.', hsConfirmOn: '지금 HTTPS로 전환하시겠습니까? 페이지가 https:// 주소에서 다시 열리며 다시 로그인해야 합니다. 자체 서명 인증서를 쓰면 브라우저가 먼저 경고하지만 그대로 계속하십시오.', hsConfirmOff: 'HTTP로 전환하시겠습니까? 비밀번호가 암호화되지 않은 채 네트워크를 지나갑니다. 페이지가 http:// 주소에서 다시 열리며 다시 로그인해야 합니다.',
     tabAccounts: '계정', accMeTitle: '현재 계정', accCurPassPh: '현재 비밀번호', accNewPassPh: '새 비밀번호 (8자 이상)', accSavePass: '비밀번호 변경',
     accPassSaved: '비밀번호가 변경되었습니다. 다른 세션은 로그아웃되었습니다.', accListTitle: '계정',
     accLocalNote: '계정은 데이터 디렉터리의 users.json에 저장됩니다(비밀번호 해시만 저장). 클러스터에서는 리더가 기준이며, 리더의 계정이 팔로워로 동기화되므로 계정은 리더에서 관리하십시오. 읽기 전용 계정은 조회만 할 수 있고 아무것도 변경할 수 없습니다.',
@@ -1612,6 +1645,7 @@ const DICT = {
     recordOnly: 'CURVEPING은 이상 징후를 화면과 로그에만 기록하며 알림은 보내지 않습니다. 경보는 Zabbix가 데이터를 가져가도록 구성하십시오.',
   },
   id: {
+    hsMode: 'Sajikan halaman ini lewat', hsOff: 'HTTP, tidak terenkripsi', hsSelf: 'HTTPS dengan sertifikat yang ditandatangani sendiri', hsOwn: 'HTTPS dengan sertifikat Anda sendiri', hsNames: 'Nama dalam sertifikat', hsFp: 'Sidik jari (SHA-256)', hsAdd: 'Nama atau alamat tambahan', hsCert: 'Sertifikat dan rantainya (PEM)', hsKey: 'Kunci privat (PEM)', hsGet: 'Unduh sertifikat', hsHintSelf: 'Tidak ada otoritas yang menjamin sertifikat yang ditandatangani sendiri, jadi setiap browser memperingatkan satu kali: lanjutkan saja, atau unduh lalu tambahkan ke sertifikat tepercaya di perangkat Anda. Berlaku satu tahun dan diperbarui sendiri.', hsHintOff: 'Kata sandi dan halaman melewati jaringan tanpa enkripsi.', hsLocked: 'Ditentukan oleh opsi start {0}. Hapus opsi itu dan mulai ulang untuk memilih di sini.', hsConfirmOn: 'Beralih ke HTTPS sekarang? Halaman dibuka lagi di alamat https:// dan Anda masuk lagi. Dengan sertifikat yang ditandatangani sendiri, browser memperingatkan dulu: lanjutkan saja.', hsConfirmOff: 'Beralih ke HTTP? Kata sandi akan melewati jaringan tanpa enkripsi. Halaman dibuka lagi di alamat http:// dan Anda masuk lagi.',
     tabAccounts: 'Akun', accMeTitle: 'Akun saat ini', accCurPassPh: 'Kata sandi saat ini', accNewPassPh: 'Kata sandi baru (minimal 8 karakter)',
     accSavePass: 'Ubah kata sandi', accPassSaved: 'Kata sandi diperbarui. Sesi lain telah keluar.', accListTitle: 'Akun',
     accLocalNote: 'Akun disimpan di users.json dalam direktori data (hanya hash kata sandi). Dalam klaster, leader adalah sumber acuan: akunnya disinkronkan ke follower, jadi kelola akun di leader. Akun baca-saja dapat melihat, tetapi tidak dapat mengubah apa pun.',
@@ -1741,6 +1775,7 @@ const DICT = {
     recordOnly: 'CURVEPING mencatat anomali di antarmuka dan lognya; tidak mengirim notifikasi. Untuk peringatan, minta Zabbix mengambil data.',
   },
   vi: {
+    hsMode: 'Cách truy cập trang này', hsOff: 'HTTP, không mã hóa', hsSelf: 'HTTPS với chứng chỉ tự ký', hsOwn: 'HTTPS với chứng chỉ của bạn', hsNames: 'Tên trong chứng chỉ', hsFp: 'Dấu vân tay (SHA-256)', hsAdd: 'Tên hoặc địa chỉ thêm', hsCert: 'Chứng chỉ và chuỗi chứng chỉ (PEM)', hsKey: 'Khóa riêng (PEM)', hsGet: 'Tải chứng chỉ', hsHintSelf: 'Không có tổ chức nào bảo đảm cho chứng chỉ tự ký, nên mỗi trình duyệt sẽ cảnh báo một lần: cứ tiếp tục, hoặc tải về rồi thêm vào danh sách chứng chỉ tin cậy trên thiết bị của bạn. Chứng chỉ có hạn một năm và tự gia hạn.', hsHintOff: 'Mật khẩu và nội dung trang đi qua mạng mà không được mã hóa.', hsLocked: 'Do tùy chọn khởi động {0} quyết định. Hãy bỏ tùy chọn đó và khởi động lại để chọn tại đây.', hsConfirmOn: 'Chuyển sang HTTPS ngay? Trang sẽ mở lại ở địa chỉ https:// và bạn đăng nhập lại. Với chứng chỉ tự ký, trình duyệt sẽ cảnh báo trước: cứ tiếp tục.', hsConfirmOff: 'Chuyển sang HTTP? Mật khẩu sẽ đi qua mạng mà không được mã hóa. Trang sẽ mở lại ở địa chỉ http:// và bạn đăng nhập lại.',
     tabAccounts: 'Tài khoản', accMeTitle: 'Tài khoản hiện tại', accCurPassPh: 'Mật khẩu hiện tại', accNewPassPh: 'Mật khẩu mới (tối thiểu 8 ký tự)',
     accSavePass: 'Đổi mật khẩu', accPassSaved: 'Đã cập nhật mật khẩu. Các phiên khác đã bị đăng xuất.', accListTitle: 'Tài khoản',
     accLocalNote: 'Tài khoản được lưu trong users.json ở thư mục dữ liệu (chỉ lưu băm mật khẩu). Trong cụm, leader là nguồn chuẩn: tài khoản của leader được đồng bộ sang follower, vì vậy hãy quản lý tài khoản trên leader. Tài khoản chỉ đọc chỉ được xem, không được thay đổi gì.',
@@ -1868,6 +1903,7 @@ const DICT = {
     recordOnly: 'CURVEPING ghi nhận bất thường trên giao diện và trong nhật ký; không gửi thông báo. Để cảnh báo, hãy để Zabbix lấy dữ liệu.',
   },
   hi: {
+    hsMode: 'यह पेज किस तरीके से खुले', hsOff: 'HTTP, बिना एन्क्रिप्शन', hsSelf: 'HTTPS, स्व-हस्ताक्षरित प्रमाणपत्र के साथ', hsOwn: 'HTTPS, आपके अपने प्रमाणपत्र के साथ', hsNames: 'प्रमाणपत्र में नाम', hsFp: 'फ़िंगरप्रिंट (SHA-256)', hsAdd: 'और नाम या पते', hsCert: 'प्रमाणपत्र और उसकी शृंखला (PEM)', hsKey: 'निजी कुंजी (PEM)', hsGet: 'प्रमाणपत्र डाउनलोड करें', hsHintSelf: 'स्व-हस्ताक्षरित प्रमाणपत्र की गारंटी कोई संस्था नहीं देती, इसलिए हर ब्राउज़र एक बार चेतावनी देता है: फिर भी आगे बढ़ें, या इसे डाउनलोड करके अपने डिवाइस के विश्वसनीय प्रमाणपत्रों में जोड़ें। यह एक साल चलता है और अपने आप नवीनीकृत होता है।', hsHintOff: 'पासवर्ड और पेज नेटवर्क पर बिना एन्क्रिप्शन के जाते हैं।', hsLocked: 'यह स्टार्ट विकल्प {0} से तय है। यहाँ चुनने के लिए उसे हटाकर फिर से शुरू करें।', hsConfirmOn: 'अभी HTTPS पर जाएँ? पेज https:// पते पर दोबारा खुलेगा और आपको फिर से साइन इन करना होगा। स्व-हस्ताक्षरित प्रमाणपत्र पर ब्राउज़र पहले चेतावनी देगा: फिर भी आगे बढ़ें।', hsConfirmOff: 'HTTP पर जाएँ? पासवर्ड नेटवर्क पर बिना एन्क्रिप्शन के जाएँगे। पेज http:// पते पर दोबारा खुलेगा और आपको फिर से साइन इन करना होगा।',
     tabAccounts: 'खाते', accMeTitle: 'वर्तमान खाता', accCurPassPh: 'वर्तमान पासवर्ड', accNewPassPh: 'नया पासवर्ड (कम से कम 8 अक्षर)',
     accSavePass: 'पासवर्ड बदलें', accPassSaved: 'पासवर्ड अपडेट हो गया। अन्य सत्र लॉग आउट कर दिए गए हैं।', accListTitle: 'खाते',
     accLocalNote: 'खाते डेटा निर्देशिका में users.json में संग्रहीत हैं (केवल पासवर्ड हैश)। क्लस्टर में लीडर ही प्रामाणिक स्रोत है: उसके खाते फ़ॉलोअर्स तक सिंक होते हैं, इसलिए खाते लीडर पर प्रबंधित करें। केवल-पढ़ने वाले खाते देख सकते हैं, पर कुछ बदल नहीं सकते।',
@@ -1992,6 +2028,7 @@ const DICT = {
     recordOnly: 'CURVEPING विसंगतियों को इंटरफ़ेस और अपने लॉग में दर्ज करता है; सूचनाएँ नहीं भेजता। अलर्ट के लिए Zabbix से डेटा खींचवाएँ।',
   },
   bn: {
+    hsMode: 'এই পেজ যেভাবে খুলবে', hsOff: 'HTTP, এনক্রিপশন ছাড়া', hsSelf: 'HTTPS, স্ব-স্বাক্ষরিত সার্টিফিকেট দিয়ে', hsOwn: 'HTTPS, আপনার নিজের সার্টিফিকেট দিয়ে', hsNames: 'সার্টিফিকেটে থাকা নাম', hsFp: 'ফিঙ্গারপ্রিন্ট (SHA-256)', hsAdd: 'আরও নাম বা ঠিকানা', hsCert: 'সার্টিফিকেট ও চেইন (PEM)', hsKey: 'প্রাইভেট কী (PEM)', hsGet: 'সার্টিফিকেট ডাউনলোড করুন', hsHintSelf: 'স্ব-স্বাক্ষরিত সার্টিফিকেটের নিশ্চয়তা কোনো কর্তৃপক্ষ দেয় না, তাই প্রতিটি ব্রাউজার একবার সতর্ক করে: তবু এগিয়ে যান, অথবা এটি ডাউনলোড করে আপনার ডিভাইসের বিশ্বস্ত সার্টিফিকেটে যোগ করুন। মেয়াদ এক বছর, নিজে থেকেই নবায়ন হয়।', hsHintOff: 'পাসওয়ার্ড ও পেজ এনক্রিপশন ছাড়াই নেটওয়ার্ক দিয়ে যায়।', hsLocked: 'চালুর অপশন {0} দিয়ে ঠিক করা আছে। এখানে বেছে নিতে সেটি সরিয়ে আবার চালু করুন।', hsConfirmOn: 'এখন HTTPS-এ যাবেন? পেজটি https:// ঠিকানায় আবার খুলবে এবং আপনাকে আবার সাইন ইন করতে হবে। স্ব-স্বাক্ষরিত সার্টিফিকেটে ব্রাউজার আগে সতর্ক করবে: তবু এগিয়ে যান।', hsConfirmOff: 'HTTP-তে যাবেন? পাসওয়ার্ড এনক্রিপশন ছাড়াই নেটওয়ার্ক দিয়ে যাবে। পেজটি http:// ঠিকানায় আবার খুলবে এবং আপনাকে আবার সাইন ইন করতে হবে।',
     tabAccounts: 'অ্যাকাউন্ট', accMeTitle: 'বর্তমান অ্যাকাউন্ট', accCurPassPh: 'বর্তমান পাসওয়ার্ড',
     accNewPassPh: 'নতুন পাসওয়ার্ড (ন্যূনতম ৮ অক্ষর)', accSavePass: 'পাসওয়ার্ড পরিবর্তন করুন',
     accPassSaved: 'পাসওয়ার্ড হালনাগাদ করা হয়েছে। অন্যান্য সেশন থেকে লগআউট করা হয়েছে।', accListTitle: 'অ্যাকাউন্টসমূহ',
@@ -2119,6 +2156,7 @@ const DICT = {
     recordOnly: 'CURVEPING অস্বাভাবিকতা ইন্টারফেস ও তার লগে নথিভুক্ত করে; কোনো বিজ্ঞপ্তি পাঠায় না। সতর্কবার্তার জন্য Zabbix-কে ডেটা সংগ্রহ করতে দিন।',
   },
   ur: {
+    hsMode: 'یہ صفحہ کس طریقے سے کھلے', hsOff: 'HTTP، بغیر انکرپشن', hsSelf: 'HTTPS، خود دستخط شدہ سرٹیفکیٹ کے ساتھ', hsOwn: 'HTTPS، آپ کے اپنے سرٹیفکیٹ کے ساتھ', hsNames: 'سرٹیفکیٹ میں نام', hsFp: 'فنگر پرنٹ (SHA-256)', hsAdd: 'مزید نام یا پتے', hsCert: 'سرٹیفکیٹ اور اس کی چین (PEM)', hsKey: 'نجی کلید (PEM)', hsGet: 'سرٹیفکیٹ ڈاؤن لوڈ کریں', hsHintSelf: 'خود دستخط شدہ سرٹیفکیٹ کی ضمانت کوئی ادارہ نہیں دیتا، اس لیے ہر براؤزر ایک بار خبردار کرتا ہے: پھر بھی آگے بڑھیں، یا اسے ڈاؤن لوڈ کر کے اپنے آلات کے قابلِ اعتماد سرٹیفکیٹس میں شامل کریں۔ یہ ایک سال چلتا ہے اور خود بخود تجدید ہوتا ہے۔', hsHintOff: 'پاس ورڈ اور صفحات نیٹ ورک پر بغیر انکرپشن کے جاتے ہیں۔', hsLocked: 'یہ اسٹارٹ آپشن {0} سے طے ہے۔ یہاں چننے کے لیے اسے ہٹا کر دوبارہ شروع کریں۔', hsConfirmOn: 'ابھی HTTPS پر جائیں؟ صفحہ https:// پتے پر دوبارہ کھلے گا اور آپ کو دوبارہ سائن ان کرنا ہوگا۔ خود دستخط شدہ سرٹیفکیٹ پر براؤزر پہلے خبردار کرے گا: پھر بھی آگے بڑھیں۔', hsConfirmOff: 'HTTP پر جائیں؟ پاس ورڈ نیٹ ورک پر بغیر انکرپشن کے جائیں گے۔ صفحہ http:// پتے پر دوبارہ کھلے گا اور آپ کو دوبارہ سائن ان کرنا ہوگا۔',
     tabAccounts: 'اکاؤنٹس', accMeTitle: 'موجودہ اکاؤنٹ', accCurPassPh: 'موجودہ پاس ورڈ', accNewPassPh: 'نیا پاس ورڈ (کم از کم 8 حروف)',
     accSavePass: 'پاس ورڈ تبدیل کریں', accPassSaved: 'پاس ورڈ اپ ڈیٹ ہو گیا۔ دیگر سیشنز لاگ آؤٹ کر دیے گئے ہیں۔', accListTitle: 'اکاؤنٹس',
     accLocalNote: 'اکاؤنٹس ڈیٹا ڈائریکٹری میں users.json میں محفوظ ہیں (صرف پاس ورڈ کے ہیش)۔ کلسٹر میں حتمی اختیار لیڈر کے پاس ہے: اس کے اکاؤنٹس فالوورز میں ہم آہنگ ہوتے ہیں، اس لیے اکاؤنٹس لیڈر پر منظم کریں۔ صرف پڑھنے والے اکاؤنٹس دیکھ سکتے ہیں، کچھ تبدیل نہیں کر سکتے۔',
@@ -2242,6 +2280,7 @@ const DICT = {
     recordOnly: 'CURVEPING بے ضابطگیاں انٹرفیس اور اپنے لاگ میں ریکارڈ کرتا ہے؛ اطلاعات نہیں بھیجتا۔ الرٹس کے لیے Zabbix کو ڈیٹا کھینچنے دیں۔',
   },
   tr: {
+    hsMode: 'Bu sayfayı şununla sun', hsOff: 'HTTP, şifresiz', hsSelf: 'HTTPS, kendinden imzalı sertifikayla', hsOwn: 'HTTPS, kendi sertifikanızla', hsNames: 'Sertifikadaki adlar', hsFp: 'Parmak izi (SHA-256)', hsAdd: 'Ek adlar veya adresler', hsCert: 'Sertifika ve zinciri (PEM)', hsKey: 'Özel anahtar (PEM)', hsGet: 'Sertifikayı indir', hsHintSelf: 'Kendinden imzalı bir sertifikaya hiçbir kurum kefil olmaz, bu yüzden her tarayıcı bir kez uyarır: yine de devam edin ya da indirip cihazlarınızın güvenilen sertifikalarına ekleyin. Bir yıl geçerlidir ve kendiliğinden yenilenir.', hsHintOff: 'Parolalar ve sayfalar ağdan şifresiz geçer.', hsLocked: 'Başlatma seçeneği {0} belirliyor. Burada seçmek için onu kaldırıp yeniden başlatın.', hsConfirmOn: 'Şimdi HTTPS’ye geçilsin mi? Sayfa bir https:// adresinde yeniden açılır ve tekrar oturum açarsınız. Kendinden imzalı sertifikada tarayıcı önce uyarır: yine de devam edin.', hsConfirmOff: 'HTTP’ye geçilsin mi? Parolalar ağdan şifresiz geçecek. Sayfa bir http:// adresinde yeniden açılır ve tekrar oturum açarsınız.',
     tabAccounts: 'Hesaplar', accMeTitle: 'Geçerli hesap', accCurPassPh: 'Geçerli parola', accNewPassPh: 'Yeni parola (en az 8 karakter)',
     accSavePass: 'Parolayı değiştir', accPassSaved: 'Parola güncellendi. Diğer oturumlar kapatıldı.', accListTitle: 'Hesaplar',
     accLocalNote: 'Hesaplar veri dizinindeki users.json dosyasında saklanır (yalnızca parola özetleri). Bir kümede lider esas alınır: hesapları izleyicilere eşitlenir, bu nedenle hesapları lider üzerinde yönetin. Salt okunur hesaplar görüntüleyebilir ancak hiçbir şeyi değiştiremez.',
@@ -2368,6 +2407,7 @@ const DICT = {
     recordOnly: 'CURVEPING anomalileri arayüzde ve kendi günlüğünde kaydeder; bildirim göndermez. Uyarılar için verileri Zabbix\'in çekmesini sağlayın.',
   },
   th: {
+    hsMode: 'เปิดหน้านี้ผ่าน', hsOff: 'HTTP ไม่เข้ารหัส', hsSelf: 'HTTPS ด้วยใบรับรองที่ลงนามเอง', hsOwn: 'HTTPS ด้วยใบรับรองของคุณเอง', hsNames: 'ชื่อในใบรับรอง', hsFp: 'ลายนิ้วมือ (SHA-256)', hsAdd: 'ชื่อหรือที่อยู่เพิ่มเติม', hsCert: 'ใบรับรองและสายใบรับรอง (PEM)', hsKey: 'คีย์ส่วนตัว (PEM)', hsGet: 'ดาวน์โหลดใบรับรอง', hsHintSelf: 'ไม่มีหน่วยงานใดรับรองใบรับรองที่ลงนามเอง เบราว์เซอร์แต่ละตัวจึงเตือนหนึ่งครั้ง: ไปต่อได้เลย หรือดาวน์โหลดแล้วเพิ่มในใบรับรองที่เชื่อถือของอุปกรณ์ของคุณ ใบรับรองมีอายุหนึ่งปีและต่ออายุเอง', hsHintOff: 'รหัสผ่านและหน้าเว็บผ่านเครือข่ายโดยไม่เข้ารหัส', hsLocked: 'กำหนดโดยตัวเลือกตอนเริ่ม {0} หากต้องการเลือกที่นี่ ให้เอาออกแล้วเริ่มใหม่', hsConfirmOn: 'เปลี่ยนเป็น HTTPS ตอนนี้หรือไม่? หน้าจะเปิดใหม่ที่ที่อยู่ https:// และคุณต้องเข้าสู่ระบบอีกครั้ง หากใช้ใบรับรองที่ลงนามเอง เบราว์เซอร์จะเตือนก่อน: ไปต่อได้เลย', hsConfirmOff: 'เปลี่ยนเป็น HTTP หรือไม่? รหัสผ่านจะผ่านเครือข่ายโดยไม่เข้ารหัส หน้าจะเปิดใหม่ที่ที่อยู่ http:// และคุณต้องเข้าสู่ระบบอีกครั้ง',
     tabAccounts: 'บัญชี', accMeTitle: 'บัญชีปัจจุบัน', accCurPassPh: 'รหัสผ่านปัจจุบัน', accNewPassPh: 'รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)',
     accSavePass: 'เปลี่ยนรหัสผ่าน', accPassSaved: 'อัปเดตรหัสผ่านแล้ว เซสชันอื่นถูกออกจากระบบแล้ว', accListTitle: 'บัญชี',
     accLocalNote: 'บัญชีถูกเก็บไว้ในไฟล์ users.json ในไดเรกทอรีข้อมูล (เก็บเฉพาะแฮชของรหัสผ่าน) ในคลัสเตอร์ leader คือต้นทางอ้างอิง บัญชีของ leader จะซิงก์ไปยัง follower ดังนั้นให้จัดการบัญชีบน leader บัญชีแบบอ่านอย่างเดียวสามารถดูข้อมูลได้ แต่เปลี่ยนแปลงอะไรไม่ได้',
@@ -3685,10 +3725,58 @@ function renderSettings() {
   if (info.hot_days) kv(T('sRaw'), T('days', info.hot_days));
   if (info.editable !== undefined) kv(T('sEditable'), info.editable ? T('yes') : T('no'));
   renderAccounts();
+  renderHTTPS();
   renderPlugins();
   renderRegistration();
   renderCluster();
 }
+
+// ---- HTTPS: what this page is served over ------------------------------------------
+let https = {};           // GET /api/https, read when the tab opens
+// The form is filled here only: the page redraws every minute, and must not
+// take away what somebody is typing.
+async function openHTTPS() {
+  try { https = await getJSON('/api/https'); } catch (e) { https = {}; }
+  const names = (https.names || []).join(', '), here = location.hostname.replace(/^\[|\]$/g, '');
+  const local = ['localhost', '127.0.0.1', '::1'].includes(here);
+  $('hsMode').value = https.mode || 'off';
+  // Turning HTTPS on, the address in use is the one to have in the certificate.
+  $('hsNames').value = names || (https.mode === 'off' && !local ? here : '');
+  renderHTTPS();
+}
+function renderHTTPS() {
+  const dl = $('hsInfo'); dl.replaceChildren();
+  const kv = (k, v, cls) => dl.append(el('dt', '', k), el('dd', cls || '', v));
+  const mode = https.mode;
+  if (mode) kv(T('regStatus'), T({ off: 'hsOff', self: 'hsSelf', own: 'hsOwn' }[mode]));
+  if (https.cert) {
+    kv(T('hsNames'), https.cert.names.join(', '));
+    kv(T('regExpires'), fullTime(https.cert.expires));
+    kv(T('hsFp'), https.cert.fingerprint);
+  }
+  if (https.problem) kv(T('regProblem'), https.problem, 'err');
+  $('hsHint').textContent = [mode === 'self' ? T('hsHintSelf') : mode === 'off' && !['--localhost', '--listen'].includes(https.locked_by) ? T('hsHintOff') : '',
+    https.locked_by ? T('hsLocked', https.locked_by) : ''].filter(Boolean).join(' ');
+  $('hsGet').hidden = !https.cert;
+  $('hsForm').hidden = !mode || !info.editable || !!https.locked_by;
+  document.querySelectorAll('#hsForm [data-hs]').forEach(e => { e.hidden = e.dataset.hs !== $('hsMode').value; });
+}
+$('hsMode').addEventListener('change', renderHTTPS);
+$('hsForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('hsErr').textContent = '';
+  const mode = $('hsMode').value, body = { mode };
+  if (https.mode === 'off' && mode !== 'off' && !confirm(T('hsConfirmOn'))) return;
+  if (https.mode !== 'off' && mode === 'off' && !confirm(T('hsConfirmOff'))) return;
+  if (mode === 'self') body.names = $('hsNames').value.split(/[\s,]+/).filter(Boolean);
+  if (mode === 'own') { body.cert_pem = $('hsCert').value; body.key_pem = $('hsKey').value; }
+  try { await sendJSON('PUT', '/api/https', body); } catch (err) { $('hsErr').textContent = err.message; return; }
+  // The next connection is served the new way: open the page again, at the
+  // address that works from now on. The port stays the same, 80 and 443 too.
+  const port = location.port || (location.protocol === 'https:' ? '443' : '80');
+  const to = new URL((mode === 'off' ? 'http://' : 'https://') + location.hostname + ':' + port + '/#/settings/https');
+  if (to.origin === location.origin) location.reload(); else location.href = to.href;
+});
 
 let accList = [];
 let accLoaded = false;
@@ -4074,7 +4162,7 @@ $('lang2').addEventListener('change', () => setLang($('lang2').value));
 
 // ---- routing, search, refresh -------------------------------------------------------
 const ROUTES = { '': 'dash', 'targets': 'targets', 'sites': 'sites', 'anomalies': 'anom', 'settings': 'settings' };
-const SET_TABS = ['general', 'accounts', 'cluster', 'plugins', 'registration', 'branding'];
+const SET_TABS = ['general', 'accounts', 'https', 'cluster', 'plugins', 'registration', 'branding'];
 let route = 'dash', setTab = 'general';
 function applyRoute() {
   const [page, sub] = location.hash.replace(/^#\/?/, '').split('?')[0].split('/');
@@ -4089,6 +4177,7 @@ function applyRoute() {
   });
   document.querySelectorAll('a.nav').forEach(a => { if (a.dataset.route === route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (openP) closePop(openP);
+  if (route === 'settings' && setTab === 'https') openHTTPS();
   renderAll();
 }
 let sitesOpen = false;

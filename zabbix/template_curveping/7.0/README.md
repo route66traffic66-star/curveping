@@ -57,6 +57,9 @@ proxy:
 curl -H "Authorization: Bearer $(cat /etc/curveping.zabbix-token)" http://<curveping-host>:8518/api/stats
 ```
 
+With HTTPS on, `https://` works too and does not send the token in clear text; add
+`-k` for a self-signed certificate. The template does not check certificates.
+
 You should see `{"window_sec":300,"targets":[...]}`. A `401` means the token is
 wrong; a `404` means curveping was started without `--zabbix`.
 
@@ -71,7 +74,7 @@ is needed: the server or proxy polls curveping over HTTP.
 
 | Macro | Value |
 |---|---|
-| `{$CURVEPING.URL}` | `http://<curveping-host>:8518`, no trailing slash |
+| `{$CURVEPING.URL}` | `http://<curveping-host>:8518`, or `https://…` with HTTPS on; no trailing slash |
 | `{$CURVEPING.TOKEN}` | the token from step 1 (secret text) |
 
 **5. Check.** Within a minute, *Monitoring → Latest data* for the host shows

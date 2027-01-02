@@ -35,13 +35,13 @@ curveping 回答的是"这条链路质量怎么样、从什么时候开始变差
 **第 1 步 — 下载并启动**（Linux x86-64，一条命令）：
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.1.0/curveping-v1.1.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
-ARM 机器把文件名换成 `curveping-v1.0.1-linux-arm64.tar.gz`。
+ARM 机器把文件名换成 `curveping-v1.1.0-linux-arm64.tar.gz`。
 
-**第 2 步 — 打开它。** 访问 <http://localhost:8518>。里面已经有一个演示目标
-（`www.google.com`），所以一分钟内就会出现你的第一张图表。目前还没有登录——
+**第 2 步 — 打开它。** 访问 <https://localhost:8518>。证书是自签的，浏览器会
+警告一次，选择继续访问即可。里面已经有一个演示目标（`www.google.com`），所以一分钟内就会出现你的第一张图表。目前还没有登录——
 任何能访问该端口的人都能查看，初次试用这样没问题。终端也会打印接下来两步
 确切的命令，你可以从那里复制。
 
@@ -57,7 +57,7 @@ ARM 机器把文件名换成 `curveping-v1.0.1-linux-arm64.tar.gz`。
 也不需要重启来把页面变成只读。只看的人请在 **设置 → 账号** 里给他们建
 **只读账号**，要改东西的人建管理员账号。这些账号保存在
 `data/users.json` 中（仅密码哈希）。尚未配置任何登录时，可在 curveping
-所在机器本机（`http://localhost:8518`，**设置 → 账号**）创建首个
+所在机器本机（`https://localhost:8518`，**设置 → 账号**）创建首个
 管理员账号——不能从网络上创建。忘记 `passwd=` 的密码？它没有存储，
 用新的重新启动即可；网页账号的密码由另一位管理员在 **设置 → 账号**
 重置；也可以停掉 curveping 后在安装目录离线重置：
@@ -105,7 +105,9 @@ leader 上管理并同步到 follower，同一批人在每个节点都能登录�
 | 多个用户 | `./cping user=alice,bob passwd=alice-pw,bob-pw` |
 | 编辑目标和账号 | 在 Web 界面以管理员登录 |
 | 保留 30 天历史（默认且最长 93 天） | `./cping --days=30 user=admin passwd=change-me` |
-| 仅监听 127.0.0.1（位于代理之后） | `./cping --localhost` |
+| 用自己的 HTTPS 证书 | `./cping --tls-cert=fullchain.pem --tls-key=key.pem user=admin passwd=change-me`，或 **设置 → HTTPS** |
+| 用 HTTP，不用 HTTPS | `./cping --http` |
+| 仅监听 127.0.0.1，HTTP（位于代理之后） | `./cping --localhost` |
 | 在后台运行 | `nohup ./cping user=admin passwd=change-me >> curveping.log 2>&1 &` |
 | 在（重新）启动前检查配置：参数、登录、数据、端口、插件 | `./cping --check user=admin passwd=change-me` |
 | 生成 Zabbix 令牌（文件权限 600，从不打印） | `./cping --gen-token=zabbix.token` |
@@ -113,6 +115,8 @@ leader 上管理并同步到 follower，同一批人在每个节点都能登录�
 
 参数可以按任意顺序排列；默认端口是 8518（`--port=N` 或 `--listen=host:port` 可改）。每次启动都会记录一份简短的安全
 摘要（监听位置、登录、编辑、Zabbix、插件）；任何暴露在外的项目都会标上 `!`。
+
+**HTTPS：** 内置，默认关闭。在 **设置 → HTTPS** 里打开，或用 `--tls`：自签证书到期前自动更新，也可用自己的证书——见[指南](docs/GUIDE.md#https)。
 
 **对比：** 图表下方的 **COMPARE** 菜单会把上一时段、昨天或上周以虚线中位数
 叠加显示。
@@ -131,6 +135,7 @@ JSON 文件迁移——见[指南](docs/GUIDE.md#export-and-import)
 [使用 Zabbix 进行多点监测](docs/ZABBIX.md) ·
 [Docker 详情](docs/GUIDE.md#docker) ·
 [systemd 服务](docs/GUIDE.md#run-as-a-systemd-service) ·
+[HTTPS](docs/GUIDE.md#https) ·
 [反向代理](docs/GUIDE.md#behind-a-reverse-proxy) ·
 [管理目标](docs/GUIDE.md#managing-targets) ·
 [数据与备份](docs/GUIDE.md#data-retention-and-backup) ·

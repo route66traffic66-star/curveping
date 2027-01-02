@@ -53,6 +53,12 @@ The startup log's security summary now shows `zabbix on: GET /api/stats
 with a read-only token`. Without `--zabbix` the endpoint does not exist
 at all — a start without the switch is exactly the curveping you had.
 
+A curveping on [HTTPS](GUIDE.md#https) answers `/api/stats` at both addresses. Use
+`https://` in the steps below then, so that the token is not sent in clear text:
+with a self-signed certificate `curl` needs `-k`, and Zabbix needs nothing, as
+long as *SSL verify peer* and *SSL verify host* stay off in the item, as the
+template has them.
+
 ## Step 2 — prove it works, before Zabbix is involved
 
 From the Zabbix server (or proxy), ask each curveping for its summary:
@@ -98,7 +104,7 @@ On each host's *Macros* tab set its own two values:
 
 | Macro | Tokyo example |
 |---|---|
-| `{$CURVEPING.URL}` | `http://10.0.1.10:8518` (no trailing slash) |
+| `{$CURVEPING.URL}` | `http://10.0.1.10:8518`, or `https://…` with HTTPS on (no trailing slash) |
 | `{$CURVEPING.TOKEN}` | Tokyo's token from step 1 (type: secret text) |
 
 Three hosts, three URLs, three different tokens. That is the whole

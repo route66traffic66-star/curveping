@@ -37,12 +37,13 @@ curveping answers "how good is this link, and since when", not "is it up". If yo
 **Step 1 — download and start it** (Linux x86-64, one command):
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.1.0/curveping-v1.1.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
-On ARM, use `curveping-v1.0.1-linux-arm64.tar.gz` in place of the amd64 file.
+On ARM, use `curveping-v1.1.0-linux-arm64.tar.gz` in place of the amd64 file.
 
-**Step 2 — open it.** Go to <http://localhost:8518>. A demo target
+**Step 2 — open it.** Go to <https://localhost:8518>. The certificate is
+self-signed, so the browser warns once: continue anyway. A demo target
 (`www.google.com`) is already there, so your first graph appears within a
 minute. There is no login yet — anyone who can reach the port can look,
 which is fine for a first try. The terminal also prints the exact lines
@@ -64,7 +65,7 @@ accounts** for everyone who only looks, and admin accounts for the people
 who change things. Those accounts are stored in `data/users.json`
 (password hashes only). With no login configured yet, the first admin
 account can be created from the machine curveping runs on itself
-(`http://localhost:8518`, **Settings → Accounts**) — never from the
+(`https://localhost:8518`, **Settings → Accounts**) — never from the
 network. Forgot a `passwd=` password? Nothing is stored — start again
 with a new one. A web account's password is reset by another admin under
 **Settings → Accounts** — or offline, with curveping stopped:
@@ -121,7 +122,9 @@ password in place of `change-me`):
 | Several users | `./cping user=alice,bob passwd=alice-pw,bob-pw` |
 | Edit targets and accounts | sign in as an admin in the web UI |
 | Keep 30 days of history (default and max 93) | `./cping --days=30 user=admin passwd=change-me` |
-| Listen on 127.0.0.1 only (behind a proxy) | `./cping --localhost` |
+| Use my own HTTPS certificate | `./cping --tls-cert=fullchain.pem --tls-key=key.pem user=admin passwd=change-me`, or **Settings → HTTPS** |
+| Plain HTTP instead of HTTPS | `./cping --http` |
+| Listen on 127.0.0.1 only, plain HTTP (behind a proxy) | `./cping --localhost` |
 | Run in the background | `nohup ./cping user=admin passwd=change-me >> curveping.log 2>&1 &` |
 | Check a setup before (re)starting: flags, login, data, port, plugins | `./cping --check user=admin passwd=change-me` |
 | Make a Zabbix token (file mode 600, never printed) | `./cping --gen-token=zabbix.token` |
@@ -131,6 +134,8 @@ Arguments can come in any order; the default port is 8518 (`--port=N` or
 `--listen=host:port` changes it). Every start logs a short
 security summary (where it listens, login, editing, Zabbix, plugins); anything exposed
 is marked `!`.
+
+**HTTPS:** built in, off by default. Turn it on under **Settings → HTTPS** or with `--tls`: a self-signed certificate that renews itself, or your own — see [the guide](docs/GUIDE.md#https).
 
 **Compare:** the **COMPARE** menu under the chart overlays the previous period, yesterday or last week as a dashed median line.
 
@@ -146,6 +151,7 @@ Everything else lives in the **[full guide](docs/GUIDE.md)**:
 [multi-point monitoring with Zabbix](docs/ZABBIX.md) ·
 [Docker details](docs/GUIDE.md#docker) ·
 [systemd service](docs/GUIDE.md#run-as-a-systemd-service) ·
+[HTTPS](docs/GUIDE.md#https) ·
 [reverse proxy](docs/GUIDE.md#behind-a-reverse-proxy) ·
 [managing targets](docs/GUIDE.md#managing-targets) ·
 [data & backup](docs/GUIDE.md#data-retention-and-backup) ·

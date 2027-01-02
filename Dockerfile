@@ -101,7 +101,7 @@ EXPOSE 8518
 # ICMP uses the unprivileged ping socket: Docker 20.10+ opens ping_group_range in the container netns, so no NET_RAW is needed.
 USER 65532:65532
 
-# /api/version needs no login, so the health check still works with user=/passwd= set
+# /api/version needs no login, and is answered over plain HTTP with HTTPS on as well
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s \
   CMD wget -q -O /dev/null http://127.0.0.1:8518/api/version || exit 1
 

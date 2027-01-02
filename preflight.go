@@ -45,6 +45,7 @@ type setup struct {
 	publicOnly      bool // probes may only reach public addresses
 	cliPasswd       bool // a password was given on the command line (visible in ps)
 	tokenIgnored    bool // a Zabbix token is set but --zabbix was not given
+	tls             tlsPlan
 }
 
 // startFlags are the parsed flags prepare works from.
@@ -59,6 +60,7 @@ type startFlags struct {
 	// instead of refusing to start; an explicit --probes is refused.
 	probeDefaulted bool
 	publicOnly     bool
+	tls            tlsFlags
 }
 
 // prepare turns flags, key=value arguments and the environment into a setup. It
@@ -97,6 +99,16 @@ func prepare(f startFlags, args []string, getenv func(string) string) (setup, []
 		s.localOnly = local
 	}
 	s.cfg.LocalOnly = s.localOnly
+	local := ""
+	if f.localOnly {
+		local = "--localhost"
+	} else if s.localOnly {
+		local = "--listen"
+	}
+	if s.tls, err = planTLS(s.cfg.DataDir, f.tls, local, getenv); err != nil {
+		problems = append(problems, err)
+		s.tls = tlsPlan{} // nothing to report on
+	}
 	s.publicOnly = f.publicOnly || getenv("CURVEPING_PUBLIC_ONLY") == "1"
 	if s.publicOnly && s.probes {
 		if f.probeDefaulted {
@@ -133,8 +145,11 @@ func securitySummary(s setup, probesLoaded []string) []string {
 	} else {
 		line(true, "listen", s.cfg.Listen+" (every interface: reachable from the network)")
 	}
-	if !s.localOnly {
-		line(true, "transport", "plain HTTP: logins and pages cross the network unencrypted; put an HTTPS reverse proxy in front")
+	switch risky, text := tlsSummary(s); {
+	case text != "":
+		line(risky, "transport", text)
+	case !s.localOnly:
+		line(true, "transport", "plain HTTP: logins and pages cross the network unencrypted; turn on HTTPS (Settings, HTTPS; or --tls), or put an HTTPS reverse proxy in front")
 	}
 	localUsers := 0
 	if s.userStore != nil {
@@ -170,6 +185,26 @@ func securitySummary(s setup, probesLoaded []string) []string {
 		line(true, "probes", "on, running with curveping's privileges: "+strings.Join(probesLoaded, ", "))
 	}
 	return out
+}
+
+// tlsSummary is the transport line with HTTPS on, "" with plain HTTP. --check
+// has only the plan to go by.
+func tlsSummary(s setup) (bool, string) {
+	if c := s.cfg.TLS.leaf(); c != nil {
+		own := s.cfg.TLS.status().Mode == tlsOwn
+		text := "HTTPS " + s.cfg.TLS.describe()
+		if s.tls.lock != "" {
+			text += " (" + s.tls.lock + ")"
+		}
+		return own && time.Until(c.NotAfter) < certSoon, text
+	}
+	switch s.tls.mode {
+	case tlsSelf:
+		return false, "HTTPS with a self-signed certificate"
+	case tlsOwn:
+		return false, "HTTPS with your own certificate"
+	}
+	return false, ""
 }
 
 // loginSummary is the login line of the security summary: whether it
@@ -216,7 +251,12 @@ func runCheck(w io.Writer, s setup, problems []error) int {
 	for _, c := range machine {
 		status := "ok  "
 		if c.err != nil {
-			status = "FAIL"
+			var mr *missingRuntime
+			if errors.As(c.err, &mr) {
+				status = "skip"
+			} else {
+				status = "FAIL"
+			}
 		}
 		detail := c.detail
 		if c.err != nil {
@@ -287,12 +327,40 @@ func checkMachine(s setup) []machineCheck {
 		out = append(out, machineCheck{name: "port", detail: s.cfg.Listen + " is free"})
 	}
 
+	if s.tls.mode != "" {
+		out = append(out, checkTLS(s))
+	}
+
 	out = append(out, checkRegistration(s.cfg.DataDir, licenseKeys, time.Now()))
 
 	if s.probes {
 		out = append(out, checkProbes(resolveProbesDir())...)
 	}
 	return out
+}
+
+// checkTLS reports how the page would be served. A certificate put in through
+// the web UI that cannot be used is a warning: a self-signed one takes its
+// place. One given on the command line is refused in prepare already.
+func checkTLS(s setup) machineCheck {
+	c := machineCheck{name: "https", warnOnly: true}
+	own := filepath.Join(s.cfg.DataDir, tlsOwnFileName)
+	switch {
+	case s.tls.problem != "":
+		c.err = errors.New(s.tls.problem)
+	case s.tls.mode == tlsOff:
+		c.detail = "off, plain HTTP"
+	case s.tls.mode == tlsSelf:
+		c.detail = "on, self-signed certificate"
+	case s.tls.cert != "":
+		c.detail = "on, " + s.tls.cert
+	default:
+		c.detail = "on, your own certificate"
+		if _, err := loadCertFiles(own, own); err != nil {
+			c.err = fmt.Errorf("your own certificate cannot be used, a self-signed one would be served: %v", err)
+		}
+	}
+	return c
 }
 
 // checkRegistration reports the installed registration key. A key that cannot
@@ -387,7 +455,7 @@ func checkProbes(dir string) []machineCheck {
 		m, _, err := inspectProbe(filepath.Join(dir, e.Name()))
 		if err != nil {
 			out = append(out, machineCheck{name: "probe", warnOnly: true,
-				err: fmt.Errorf("%s would be skipped: %v", e.Name(), err)})
+				err: fmt.Errorf("%s would be skipped: %w", e.Name(), err)})
 			continue
 		}
 		out = append(out, machineCheck{name: "probe", detail: m.Type + " would load", probes: []string{m.Type}})

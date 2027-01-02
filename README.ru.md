@@ -23,12 +23,14 @@
 **Шаг 1 — скачайте и запустите** (Linux x86-64, одна команда):
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.1.0/curveping-v1.1.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
-On ARM, use `curveping-v1.0.1-linux-arm64.tar.gz` in place of the amd64 file.
+On ARM, use `curveping-v1.1.0-linux-arm64.tar.gz` in place of the amd64 file.
 
-**Шаг 2 — откройте.** Перейдите на <http://localhost:8518>. Демо-цель
+**Шаг 2 — откройте.** Перейдите на <https://localhost:8518>. Сертификат
+самоподписанный, поэтому браузер предупредит один раз: всё равно
+продолжайте. Демо-цель
 (`www.google.com`) уже есть, поэтому первый график появится в течение
 минуты. Входа пока нет — смотреть может любой, кто может достучаться до
 порта, для первого знакомства это нормально. Терминал также печатает
@@ -50,7 +52,7 @@ On ARM, use `curveping-v1.0.1-linux-arm64.tar.gz` in place of the amd64 file.
 для тех, кто только смотрит, и аккаунты администраторов для тех, кто
 что-то меняет. Эти аккаунты хранятся в `data/users.json` (только хэши
 паролей). Если вход ещё не настроен, первый аккаунт администратора можно
-создать с самой машины, где работает curveping (`http://localhost:8518`,
+создать с самой машины, где работает curveping (`https://localhost:8518`,
 **Настройки → Аккаунты**) — никогда из сети. Забыли пароль `passwd=`?
 Он не хранится — запустите снова с новым. Пароль веб-аккаунта сбрасывает
 другой администратор в **Настройки → Аккаунты** — или офлайн, при
@@ -96,7 +98,9 @@ docker run -d --name curveping --restart unless-stopped -p 8518:8518 -v curvepin
 | Несколько пользователей | `./cping user=alice,bob passwd=alice-pw,bob-pw` |
 | Редактировать цели и аккаунты | войдите как администратор в веб-интерфейсе |
 | Хранить 30 дней истории (по умолчанию и максимум 93) | `./cping --days=30 user=admin passwd=change-me` |
-| Слушать только 127.0.0.1 (за прокси) | `./cping --localhost` |
+| Свой сертификат HTTPS | `./cping --tls-cert=fullchain.pem --tls-key=key.pem user=admin passwd=change-me` или **Настройки → HTTPS** |
+| HTTP вместо HTTPS | `./cping --http` |
+| Слушать только 127.0.0.1, по HTTP (за прокси) | `./cping --localhost` |
 | Запустить в фоне | `nohup ./cping user=admin passwd=change-me >> curveping.log 2>&1 &` |
 | Проверить настройку перед (пере)запуском: флаги, вход, данные, порт, плагины | `./cping --check user=admin passwd=change-me` |
 | Создать токен Zabbix (режим файла 600, никогда не печатается) | `./cping --gen-token=zabbix.token` |
@@ -105,6 +109,10 @@ docker run -d --name curveping --restart unless-stopped -p 8518:8518 -v curvepin
 Аргументы могут идти в любом порядке; порт по умолчанию 8518 (`--port=N` или `--listen=host:port` меняет его). Каждый запуск
 пишет в лог краткую сводку по безопасности (где слушает, вход,
 редактирование, Zabbix, плагины); всё открытое наружу помечается `!`.
+
+**HTTPS:** встроен, по умолчанию выключен. Включите его в
+**Настройки → HTTPS** или через `--tls`: самоподписанный сертификат,
+который обновляется сам, или ваш собственный — см. [руководство](docs/GUIDE.md#https).
 
 **Сравнение:** меню **COMPARE** под графиком накладывает предыдущий
 период, вчера или прошлую неделю пунктирной линией медианы.

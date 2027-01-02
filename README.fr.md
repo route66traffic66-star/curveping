@@ -23,13 +23,14 @@
 **Étape 1 — téléchargez et lancez-le** (Linux x86-64, une seule commande) :
 
 ```bash
-mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.0.1/curveping-v1.0.1-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
+mkdir -p ~/curveping && cd ~/curveping && curl -L https://github.com/route66traffic66-star/curveping/releases/download/v1.1.0/curveping-v1.1.0-linux-amd64.tar.gz | tar --no-same-owner -xz && ./cping
 ```
 
-On ARM, use `curveping-v1.0.1-linux-arm64.tar.gz` in place of the amd64 file.
+On ARM, use `curveping-v1.1.0-linux-arm64.tar.gz` in place of the amd64 file.
 
-**Étape 2 — ouvrez-le.** Allez sur <http://localhost:8518>. Une cible de
-démonstration (`www.google.com`) est déjà là, votre premier graphique
+**Étape 2 — ouvrez-le.** Allez sur <https://localhost:8518>. Le certificat est
+auto-signé, donc le navigateur avertit une fois : continuez malgré tout.
+Une cible de démonstration (`www.google.com`) est déjà là, votre premier graphique
 apparaît donc en moins d'une minute. Il n'y a pas encore de connexion —
 toute personne qui peut atteindre le port peut regarder, ce qui convient
 pour un premier essai. Le terminal affiche aussi les lignes exactes des
@@ -52,7 +53,7 @@ lecture seule. À la place, dans **Réglages → Comptes**, créez des
 comptes administrateur pour ceux qui modifient. Ces comptes sont stockés
 dans `data/users.json` (empreintes de mots de passe seulement). Sans
 aucune connexion configurée, le premier compte administrateur se crée
-depuis la machine même où tourne curveping (`http://localhost:8518`,
+depuis la machine même où tourne curveping (`https://localhost:8518`,
 **Réglages → Comptes**) — jamais depuis le réseau. Mot de passe `passwd=`
 oublié ? Il n'est pas stocké — relancez avec un nouveau. Le mot de passe
 d'un compte Web est réinitialisé par un autre administrateur dans
@@ -98,7 +99,9 @@ Tout ce qui suit est une ligne prête à l'emploi — copiez-la telle quelle
 | Plusieurs utilisateurs | `./cping user=alice,bob passwd=alice-pw,bob-pw` |
 | Modifier les cibles et les comptes | connectez-vous comme administrateur dans l'interface Web |
 | Garder 30 jours d'historique (défaut et maximum 93) | `./cping --days=30 user=admin passwd=change-me` |
-| Écouter sur 127.0.0.1 seulement (derrière un proxy) | `./cping --localhost` |
+| Utiliser mon propre certificat HTTPS | `./cping --tls-cert=fullchain.pem --tls-key=key.pem user=admin passwd=change-me`, ou **Réglages → HTTPS** |
+| HTTP au lieu de HTTPS | `./cping --http` |
+| Écouter sur 127.0.0.1 seulement, en HTTP (derrière un proxy) | `./cping --localhost` |
 | Lancer en arrière-plan | `nohup ./cping user=admin passwd=change-me >> curveping.log 2>&1 &` |
 | Vérifier une installation avant de (re)démarrer : options, connexion, données, port, extensions | `./cping --check user=admin passwd=change-me` |
 | Créer un jeton Zabbix (mode fichier 600, jamais affiché) | `./cping --gen-token=zabbix.token` |
@@ -108,6 +111,10 @@ Les arguments peuvent venir dans n'importe quel ordre ; le port par
 défaut est 8518 (`--port=N` ou `--listen=host:port` le change). Chaque démarrage journalise un bref résumé de sécurité (où
 il écoute, connexion, modification, Zabbix, extensions) ; tout ce qui est
 exposé est marqué `!`.
+
+**HTTPS :** intégré, désactivé par défaut. Activez-le dans
+**Réglages → HTTPS** ou avec `--tls` : un certificat auto-signé qui se
+renouvelle tout seul, ou le vôtre — voir [le guide](docs/GUIDE.md#https).
 
 **Comparaison :** le menu **COMPARE** sous le graphique superpose la
 période précédente, hier ou la semaine dernière sous forme de ligne de
