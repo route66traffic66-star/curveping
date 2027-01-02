@@ -649,15 +649,6 @@ sudo systemctl start curveping
 Schema changes are applied automatically on start. An installation on plain HTTP
 stays on plain HTTP; turn [HTTPS](#https) on when it suits you.
 
-**From 1.1.0:** the `targets/` directory and its `*.imported` files are no longer
-used; delete them.
-
-**From 1.0.x:** `ping.list` and `tcp.list` are no longer read. Either upgrade to
-v1.1.1 first and start it once (it imports the lists into the database), then
-upgrade to the latest release; or start the new version with a login and add the
-targets again in the web UI using **the same names** — history is keyed by name,
-so it comes back. The old daily table is dropped (hourly data covers the same span).
-
 ## Troubleshooting
 
 | Symptom | Cause / fix |
@@ -675,7 +666,6 @@ so it comes back. The old daily table is dropped (hourly data covers the same sp
 | `bind: address already in use` | Another curveping is already running (e.g. the service, while you start a second copy by hand). |
 | Everyone was logged out | curveping restarted; sessions are kept in memory. |
 | `data/` appeared in an unexpected place | curveping was started from another directory; `cd` into the install directory or set `WorkingDirectory=`. |
-| After upgrading from 1.0.x there are no targets | List files are no longer read — see [Upgrading](#upgrading). |
 | `store init failed: ... permission denied` | The start directory is not writable by the user running curveping — `chown` it. |
 
 ## Build from source
