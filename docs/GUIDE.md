@@ -243,6 +243,7 @@ Use another port, or listen on one interface only:
 
 `--listen` takes a host, a `host:port` or a bare `:port`; a loopback address
 (`127.0.0.1`, `::1`, `localhost`) counts as `--localhost`, plain HTTP included.
+Without an address, curveping listens on every interface.
 
 `--allow-host` names the address the proxy serves; it is needed only without a
 login.
